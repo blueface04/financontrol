@@ -226,7 +226,7 @@ const ACTION_COPY: Record<PendingAction, { question: string; confirm: string; do
   delete: {
     question:
       'Se borrarán para siempre la cuenta, sus movimientos, presupuestos, metas y solicitudes de soporte. No se puede deshacer.',
-    confirm: 'Eliminar definitivamente',
+    confirm: 'Sí, eliminar',
     done: 'Cuenta eliminada'
   }
 }
@@ -248,16 +248,14 @@ function UserRow({
 }) {
   const [pending, setPending] = useState<PendingAction | null>(null)
   const [busy, setBusy] = useState(false)
-  const [confirmEmail, setConfirmEmail] = useState('')
-  const emailMatches = confirmEmail.trim().toLowerCase() === user.email.toLowerCase()
 
   const run = async () => {
     if (!pending) return
-    if (pending === 'delete' && !emailMatches) return
     setBusy(true)
     const { error } =
       pending === 'delete'
-        ? await deleteUser(user.id, confirmEmail)
+        ? // El servidor comprueba que el correo corresponde a la cuenta elegida.
+          await deleteUser(user.id, user.email)
         : pending === 'ban' || pending === 'unban'
           ? await setUserBanned(user.id, pending === 'ban')
           : await setUserAdmin(user.id, pending === 'grant')
@@ -320,18 +318,10 @@ function UserRow({
           <small className="admin-hint">Tu cuenta</small>
         ) : pending ? (
           <div className="admin-confirm">
-            <small>{ACTION_COPY[pending].question}</small>
-            {pending === 'delete' && (
-              <Field label="Escribe su correo para confirmar">
-                <input
-                  type="email"
-                  value={confirmEmail}
-                  onChange={e => setConfirmEmail(e.target.value)}
-                  placeholder={user.email}
-                  autoComplete="off"
-                />
-              </Field>
-            )}
+            <small>
+              {pending === 'delete' && <strong>¿Eliminar la cuenta de {user.email}? </strong>}
+              {ACTION_COPY[pending].question}
+            </small>
             <div className="header-actions">
               <button
                 type="button"
@@ -341,7 +331,7 @@ function UserRow({
                     : 'primary-button admin-small-button'
                 }
                 onClick={run}
-                disabled={busy || (pending === 'delete' && !emailMatches)}
+                disabled={busy}
               >
                 {busy ? 'Aplicando...' : ACTION_COPY[pending].confirm}
               </button>
@@ -351,7 +341,7 @@ function UserRow({
                 onClick={() => setPending(null)}
                 disabled={busy}
               >
-                Cancelar
+                {pending === 'delete' ? 'No' : 'Cancelar'}
               </button>
             </div>
           </div>
@@ -381,10 +371,7 @@ function UserRow({
               <button
                 type="button"
                 className="delete-button"
-                onClick={() => {
-                  setConfirmEmail('')
-                  setPending('delete')
-                }}
+                onClick={() => setPending('delete')}
               >
                 Eliminar
               </button>
