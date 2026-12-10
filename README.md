@@ -6,8 +6,11 @@
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3FCF8E?logo=supabase&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
+[![Demo](https://img.shields.io/badge/demo-en%20vivo-D9BC82?logo=vercel&logoColor=white)](https://financontrol-sable.vercel.app)
 
 **Aplicación web de finanzas personales** para registrar ingresos y gastos en varias monedas, controlar presupuestos mensuales, ahorrar con metas y generar reportes. Incluye una **consola de administración** independiente para gestionar la plataforma sin acceder a los datos financieros de los usuarios.
+
+**Demo en vivo:** https://financontrol-sable.vercel.app (crea una cuenta con tu correo para probarla).
 
 ---
 
