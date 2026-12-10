@@ -1,0 +1,272 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { useFeedback } from '../hooks/useFeedback'
+import { useProfile } from '../hooks/useProfile'
+import {
+  fetchAdminStats,
+  fetchAdminUsers,
+  fetchAuditLog,
+  type AdminStats,
+  type AdminUser,
+  type AuditEntry
+} from '../lib/admin'
+import { supabase } from '../lib/supabase'
+import type { Preferences } from '../types'
+import { AuditPanel, OverviewPanel, UsersPanel } from './AdminPanels'
+import { ProfileForm } from './SettingsSection'
+import { Toasts } from './ui'
+
+type AdminView = 'overview' | 'users' | 'audit' | 'account'
+
+const VIEWS: { value: AdminView; icon: string; label: string; title: string; description: string }[] = [
+  {
+    value: 'overview',
+    icon: '▦',
+    label: 'Resumen',
+    title: 'Resumen de la plataforma',
+    description: 'Uso general de FinanControl. Solo se muestran cifras agregadas, nunca importes de usuarios.'
+  },
+  {
+    value: 'users',
+    icon: '👥',
+    label: 'Usuarios',
+    title: 'Gestión de usuarios',
+    description: 'Busca cuentas, revisa su actividad, suspéndelas o gestiona los administradores.'
+  },
+  {
+    value: 'audit',
+    icon: '📋',
+    label: 'Registro de actividad',
+    title: 'Registro de actividad',
+    description: 'Historial de todas las acciones realizadas por administradores.'
+  },
+  {
+    value: 'account',
+    icon: '⚙',
+    label: 'Mi cuenta',
+    title: 'Mi cuenta de administrador',
+    description: 'Tu nombre, la apariencia de la consola y la seguridad de tu cuenta.'
+  }
+]
+
+export function AdminConsole({
+  user,
+  preferences,
+  updatePreferences
+}: {
+  user: User
+  preferences: Preferences
+  updatePreferences: (p: Partial<Preferences>) => void
+}) {
+  const feedback = useFeedback()
+  const profile = useProfile(user, updatePreferences)
+  const [view, setView] = useState<AdminView>('overview')
+  const [now] = useState(() => Date.now())
+
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [audit, setAudit] = useState<AuditEntry[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadToken, setReloadToken] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    Promise.all([fetchAdminStats(), fetchAdminUsers(), fetchAuditLog(100)]).then(
+      ([statsResult, usersResult, auditResult]) => {
+        if (!active) return
+        setStats(statsResult.data)
+        setUsers(usersResult.data ?? [])
+        setAudit(auditResult.data ?? [])
+        setLoadError(statsResult.error || usersResult.error || auditResult.error)
+        setLoading(false)
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [reloadToken])
+
+  const refresh = useCallback(() => {
+    setLoading(true)
+    setReloadToken(n => n + 1)
+  }, [])
+
+  const current = VIEWS.find(v => v.value === view) ?? VIEWS[0]
+  const userName = profile.displayName
+
+  const toggleTheme = async () => {
+    const theme = preferences.theme === 'dark' ? 'light' : 'dark'
+    updatePreferences({ theme })
+    const error = await profile.syncPreferences({ theme })
+    if (error) feedback.fail(error)
+  }
+
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut()
+    if (error) feedback.fail(error.message)
+  }
+
+  const sendPasswordReset = async () => {
+    if (!user.email) return
+    const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+      redirectTo: window.location.origin
+    })
+    if (error) feedback.fail(error.message)
+    else feedback.success('Te enviamos un enlace para restablecer tu contraseña.')
+  }
+
+  return (
+    <main className="finance-dashboard admin-console">
+      <aside className="sidebar admin-sidebar">
+        <div className="brand">
+          <div className="brand-icon admin-brand-icon">FC</div>
+          <span>FinanControl</span>
+        </div>
+        <span className="admin-brand-tag">Consola de administración</span>
+
+        <nav className="side-navigation" aria-label="Navegación de administración">
+          {VIEWS.map(v => (
+            <button
+              key={v.value}
+              type="button"
+              className={`nav-item ${view === v.value ? 'active' : ''}`}
+              aria-current={view === v.value ? 'page' : undefined}
+              onClick={() => setView(v.value)}
+            >
+              <span aria-hidden="true">{v.icon}</span>&nbsp; {v.label}
+              {v.value === 'users' && users.length > 0 && (
+                <span className="admin-nav-count">{users.length}</span>
+              )}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <button type="button" className="logout-button" onClick={toggleTheme}>
+            {preferences.theme === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro'}
+          </button>
+          <div className="user-info">
+            <div className="user-avatar admin-user-avatar" aria-hidden="true">
+              {userName.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <strong>{userName}</strong>
+              <small>Administrador</small>
+            </div>
+          </div>
+          <button type="button" className="logout-button" onClick={handleLogout}>
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <section className="dashboard-content">
+        <header className="dashboard-header">
+          <div>
+            <span className="eyebrow admin-eyebrow">ADMINISTRACIÓN</span>
+            <h1>{current.title}</h1>
+            <p>{current.description}</p>
+          </div>
+          {view !== 'account' && (
+            <div className="header-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={refresh}
+                disabled={loading}
+              >
+                {loading ? 'Actualizando...' : '↻ Actualizar datos'}
+              </button>
+            </div>
+          )}
+        </header>
+
+        <Toasts
+          message={feedback.message}
+          error={feedback.error}
+          onCloseMessage={() => feedback.setMessage('')}
+          onCloseError={() => feedback.setError('')}
+        />
+
+        {loadError && view !== 'account' && (
+          <div className="error-message" role="alert" style={{ marginBottom: '18px' }}>
+            No se pudieron cargar los datos: {loadError}{' '}
+            <button type="button" className="secondary-button" onClick={refresh}>
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {view === 'account' ? (
+          <section className="settings-section">
+            <div className="section-heading">
+              <div>
+                <h2>Perfil</h2>
+                <p>Nombre visible en la consola y en el registro de actividad.</p>
+              </div>
+            </div>
+            <ProfileForm
+              email={user.email ?? ''}
+              initialName={userName}
+              loading={profile.loading}
+              onSave={async name => {
+                const error = await profile.saveName(name)
+                if (!error) feedback.success('Perfil actualizado correctamente.')
+                return error
+              }}
+            />
+
+            <div className="section-heading admin-account-block">
+              <div>
+                <h2>Seguridad</h2>
+                <p>
+                  Usa una contraseña larga y única: esta cuenta puede suspender usuarios y nombrar
+                  administradores.
+                </p>
+              </div>
+            </div>
+            <div className="settings-detail">
+              <button type="button" className="secondary-button" onClick={sendPasswordReset}>
+                Enviar enlace de cambio de contraseña
+              </button>
+            </div>
+
+            <div className="section-heading admin-account-block">
+              <div>
+                <h2>Apariencia</h2>
+                <p>Tema actual: {preferences.theme === 'dark' ? 'oscuro' : 'claro'}.</p>
+              </div>
+            </div>
+            <div className="settings-detail">
+              <button type="button" className="secondary-button" onClick={toggleTheme}>
+                {preferences.theme === 'dark' ? '☀️ Cambiar a modo claro' : '🌙 Cambiar a modo oscuro'}
+              </button>
+            </div>
+          </section>
+        ) : loading && !stats ? (
+          <p className="empty-state">Cargando datos de administración...</p>
+        ) : (
+          <section className="settings-section admin-section">
+            {view === 'overview' && stats && <OverviewPanel stats={stats} />}
+            {view === 'users' && (
+              <UsersPanel
+                users={users}
+                now={now}
+                currentUserId={user.id}
+                onChanged={refresh}
+                onSuccess={feedback.success}
+                onError={feedback.fail}
+              />
+            )}
+            {view === 'audit' && <AuditPanel entries={audit} />}
+          </section>
+        )}
+
+        <footer className="dashboard-footer">
+          FinanControl · Consola de administración
+        </footer>
+      </section>
+    </main>
+  )
+}
