@@ -13,7 +13,9 @@ import {
 import { supabase } from '../lib/supabase'
 import type { Preferences } from '../types'
 import { AuditPanel, OverviewPanel, UsersPanel } from './AdminPanels'
+import { ResponsiveSidebar } from './ResponsiveSidebar'
 import { ProfileForm } from './SettingsSection'
+import { ThemeToggle } from './ThemeToggle'
 import { Toasts } from './ui'
 
 type AdminView = 'overview' | 'users' | 'audit' | 'account'
@@ -118,11 +120,16 @@ export function AdminConsole({
 
   return (
     <main className="finance-dashboard admin-console">
-      <aside className="sidebar admin-sidebar">
-        <div className="brand">
-          <div className="brand-icon admin-brand-icon">FC</div>
-          <span>FinanControl</span>
-        </div>
+      <ResponsiveSidebar
+        className="admin-sidebar"
+        panelLabel="Menú de administración"
+        brand={
+          <div className="brand">
+            <div className="brand-icon admin-brand-icon">FC</div>
+            <span>FinanControl</span>
+          </div>
+        }
+      >
         <span className="admin-brand-tag">Consola de administración</span>
 
         <nav className="side-navigation" aria-label="Navegación de administración">
@@ -143,9 +150,7 @@ export function AdminConsole({
         </nav>
 
         <div className="sidebar-bottom">
-          <button type="button" className="logout-button" onClick={toggleTheme}>
-            {preferences.theme === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro'}
-          </button>
+          <ThemeToggle theme={preferences.theme} onToggle={toggleTheme} />
           <div className="user-info">
             <div className="user-avatar admin-user-avatar" aria-hidden="true">
               {userName.charAt(0).toUpperCase()}
@@ -159,7 +164,7 @@ export function AdminConsole({
             Cerrar sesión
           </button>
         </div>
-      </aside>
+      </ResponsiveSidebar>
 
       <section className="dashboard-content">
         <header className="dashboard-header">
@@ -238,9 +243,7 @@ export function AdminConsole({
               </div>
             </div>
             <div className="settings-detail">
-              <button type="button" className="secondary-button" onClick={toggleTheme}>
-                {preferences.theme === 'dark' ? '☀️ Cambiar a modo claro' : '🌙 Cambiar a modo oscuro'}
-              </button>
+              <ThemeToggle theme={preferences.theme} onToggle={toggleTheme} className="theme-toggle-inline" />
             </div>
           </section>
         ) : loading && !stats ? (

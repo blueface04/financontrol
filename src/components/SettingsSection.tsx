@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ALERT_THRESHOLDS } from '../constants'
 import type { ActionResult, Currency, Preferences, SettingsView } from '../types'
+import { ThemeToggle } from './ThemeToggle'
 import { CurrencySelect, Field } from './ui'
 
 export type ImportOutcome = {
@@ -119,11 +120,11 @@ export function SettingsSection(props: Props) {
             Tema visual: <strong>{preferences.theme === 'dark' ? 'Oscuro' : 'Claro'}</strong>. La
             aplicación está disponible en español.
           </p>
-          <div className="header-actions">
-            <button type="button" className="secondary-button" onClick={props.onToggleTheme}>
-              {preferences.theme === 'dark' ? '☀️ Cambiar a modo claro' : '🌙 Cambiar a modo oscuro'}
-            </button>
-          </div>
+          <ThemeToggle
+            theme={preferences.theme}
+            onToggle={props.onToggleTheme}
+            className="theme-toggle-inline"
+          />
         </div>
       )}
 

@@ -89,7 +89,6 @@ export function AuthPage() {
           <strong className="dial-brand">FC</strong>
         </Dial>
 
-        <p className="left-footer">FinanControl © {CURRENT_YEAR}</p>
       </section>
 
       <section className="auth-right">
@@ -176,6 +175,10 @@ export function AuthPage() {
           <p className="security-note">Solo tú puedes ver tus movimientos, presupuestos y metas.</p>
         </div>
       </section>
+
+      {/* Último en el documento: en móvil queda al final de la página; en
+          escritorio el CSS lo coloca al pie de la columna izquierda. */}
+      <footer className="left-footer">FinanControl © {CURRENT_YEAR}</footer>
     </main>
   )
 }

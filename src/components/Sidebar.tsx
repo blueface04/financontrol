@@ -1,4 +1,6 @@
 import type { DashboardAnchor, NavSection, ThemeMode } from '../types'
+import { ResponsiveSidebar } from './ResponsiveSidebar'
+import { ThemeToggle } from './ThemeToggle'
 
 const DASHBOARD_LINKS: { anchor: DashboardAnchor; icon: string; label: string }[] = [
   { anchor: 'overview', icon: '▦', label: 'Resumen' },
@@ -28,12 +30,15 @@ export function Sidebar({
   onLogout: () => void
 }) {
   return (
-    <aside className="sidebar">
-      <div className="brand">
-        <div className="brand-icon">FC</div>
-        <span>FinanControl</span>
-      </div>
-
+    <ResponsiveSidebar
+      panelLabel="Menú"
+      brand={
+        <div className="brand">
+          <div className="brand-icon">FC</div>
+          <span>FinanControl</span>
+        </div>
+      }
+    >
       <nav className="side-navigation" aria-label="Navegación principal">
         {DASHBOARD_LINKS.map(link => {
           const isActive = activeSection === 'dashboard' && activeAnchor === link.anchor
@@ -61,9 +66,7 @@ export function Sidebar({
       </nav>
 
       <div className="sidebar-bottom">
-        <button type="button" className="logout-button" onClick={onToggleTheme}>
-          {theme === 'dark' ? '☀️ Modo claro' : '🌙 Modo oscuro'}
-        </button>
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
         <div className="user-info">
           <div className="user-avatar" aria-hidden="true">
@@ -78,6 +81,6 @@ export function Sidebar({
           Cerrar sesión
         </button>
       </div>
-    </aside>
+    </ResponsiveSidebar>
   )
 }
