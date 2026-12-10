@@ -6,7 +6,8 @@ const readStoredPreferences = (): Preferences => {
   const currency = localStorage.getItem(STORAGE_KEYS.defaultCurrency)
   const threshold = Number(localStorage.getItem(STORAGE_KEYS.alertThreshold))
   return {
-    theme: localStorage.getItem(STORAGE_KEYS.theme) === 'dark' ? 'dark' : 'light',
+    // El tema noche es el diseño principal; "titanio" (claro) es opcional.
+    theme: localStorage.getItem(STORAGE_KEYS.theme) === 'light' ? 'light' : 'dark',
     defaultCurrency: isCurrency(currency) ? currency : 'DOP',
     alertThreshold: isAlertThreshold(threshold) ? threshold : 80
   }

@@ -86,6 +86,18 @@ export function Dashboard({
   const transactionsRef = useRef<HTMLElement | null>(null)
 
   const userName = profile.displayName
+  // "NATANIEL MONSERRATE" → "Nataniel"
+  const rawFirst = userName.split(' ')[0] ?? ''
+  const firstName = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase()
+  const longDate = useMemo(() => {
+    const [y, m, d] = todayISO.split('-').map(Number)
+    const text = new Date(y, m - 1, d, 12).toLocaleDateString('es-DO', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    })
+    return text.charAt(0).toUpperCase() + text.slice(1)
+  }, [todayISO])
 
   // ---------- Datos derivados ----------
 
@@ -375,9 +387,8 @@ export function Dashboard({
           style={{ scrollMarginTop: '24px' }}
         >
           <div>
-            <span className="eyebrow">RESUMEN FINANCIERO</span>
-            <h1>¡Hola, {userName.split(' ')[0]}!</h1>
-            <p>Este es el estado de tus finanzas.</p>
+            <p className="header-date">{longDate}</p>
+            <h1>Hola, {firstName}</h1>
           </div>
 
           <div className="header-actions">

@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts'
-import { CHART_COLORS } from '../constants'
+import { CHART_COLORS, CHART_THEME } from '../constants'
 import type { Currency, Transaction } from '../types'
 import { buildMonthlySeries, getCategoryBreakdown, getMonthStart } from '../utils/finance'
 import { formatCurrencyValue } from '../utils/money'
@@ -53,17 +53,17 @@ export function ChartsSection({
 
       <div className="charts-grid">
         <div className="chart-card">
-          <h3>Ingresos vs. gastos</h3>
+          <h3>Ingresos y gastos</h3>
           <div className="chart-container">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="month" />
-                <YAxis tickFormatter={compactNumber} width={48} />
-                <Tooltip formatter={money} />
-                <Legend />
-                <Bar dataKey="ingresos" name="Ingresos" fill="#10B981" radius={[5, 5, 0, 0]} />
-                <Bar dataKey="gastos" name="Gastos" fill="#EF4444" radius={[5, 5, 0, 0]} />
+                <CartesianGrid strokeDasharray="2 6" vertical={false} />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} />
+                <YAxis tickFormatter={compactNumber} width={48} tickLine={false} axisLine={false} />
+                <Tooltip formatter={money} cursor={{ fillOpacity: 0.06 }} />
+                <Legend iconType="circle" iconSize={8} />
+                <Bar dataKey="ingresos" name="Ingresos" fill={CHART_THEME.income} radius={[3, 3, 0, 0]} maxBarSize={22} />
+                <Bar dataKey="gastos" name="Gastos" fill={CHART_THEME.expense} radius={[3, 3, 0, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -81,15 +81,18 @@ export function ChartsSection({
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    outerRadius={100}
-                    label={({ percent }) => `${((percent ?? 0) * 100).toFixed(0)}%`}
+                    innerRadius={68}
+                    outerRadius={96}
+                    paddingAngle={2}
+                    label={({ percent }) => `${((percent ?? 0) * 100).toFixed(0)} %`}
+                    labelLine={false}
                   >
                     {categoryData.map((entry, index) => (
                       <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
                     ))}
                   </Pie>
                   <Tooltip formatter={money} />
-                  <Legend />
+                  <Legend iconType="circle" iconSize={8} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -105,20 +108,21 @@ export function ChartsSection({
               <AreaChart data={monthlyData}>
                 <defs>
                   <linearGradient id="balanceGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.38} />
-                    <stop offset="95%" stopColor="#06B6D4" stopOpacity={0} />
+                    <stop offset="5%" stopColor={CHART_THEME.accent} stopOpacity={0.32} />
+                    <stop offset="95%" stopColor={CHART_THEME.accent} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="month" />
-                <YAxis tickFormatter={compactNumber} width={48} />
+                <CartesianGrid strokeDasharray="2 6" vertical={false} />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} />
+                <YAxis tickFormatter={compactNumber} width={48} tickLine={false} axisLine={false} />
                 <Tooltip formatter={money} />
                 <Area
                   type="monotone"
                   dataKey="balance"
                   name="Balance acumulado"
-                  stroke="#06B6D4"
-                  strokeWidth={2.5}
+                  stroke={CHART_THEME.accent}
+                  strokeWidth={2}
+                  dot={{ r: 3, strokeWidth: 0, fill: CHART_THEME.accent }}
                   fillOpacity={1}
                   fill="url(#balanceGrad)"
                 />

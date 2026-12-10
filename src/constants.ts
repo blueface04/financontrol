@@ -45,7 +45,15 @@ export const MONTHS = [
   'Diciembre'
 ] as const
 
-export const CHART_COLORS = ['#0EA5E9', '#10B981', '#4F46E5', '#F59E0B', '#EF4444', '#8B5CF6']
+/** Paleta "Cronógrafo": legible sobre el tema noche y el tema titanio. */
+export const CHART_THEME = {
+  income: '#3FB68B',
+  expense: '#E0656B',
+  accent: '#C9A35F',
+  platinum: '#7FA6E8'
+}
+
+export const CHART_COLORS = ['#C9A35F', '#3FB68B', '#7FA6E8', '#E0656B', '#A58FD6', '#3AA6B9']
 
 export const ALERT_THRESHOLDS = [70, 75, 80, 85, 90] as const
 

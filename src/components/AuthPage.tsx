@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { Dial } from './Dial'
 import { Field } from './ui'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -72,36 +73,33 @@ export function AuthPage() {
         </div>
 
         <div className="hero-content">
-          <span className="eyebrow">TU DINERO, BAJO CONTROL</span>
-          <h1>
-            Toma el control de tus finanzas.
-            <span> Construye tu futuro.</span>
-          </h1>
+          <h1>Tu dinero, medido con precisión.</h1>
           <p>
-            Organiza tus ingresos, controla tus gastos y conoce el estado de tus finanzas desde un
-            solo lugar.
+            Registra ingresos y gastos en pesos, dólares o euros, fija presupuestos por categoría y
+            sigue tus metas de ahorro mes a mes.
           </p>
-          <div className="feature-list">
-            <div>✓ Control de ingresos y gastos</div>
-            <div>✓ Gestión de múltiples monedas</div>
-            <div>✓ Información financiera organizada</div>
-          </div>
+          <ul className="feature-list">
+            <li>Ingresos y gastos en DOP, USD y EUR</li>
+            <li>Presupuestos que avisan antes de que te pases</li>
+            <li>Metas de ahorro y reportes en Excel o PDF</li>
+          </ul>
         </div>
 
-        <div className="left-footer">
-          FINANCONTROL © {CURRENT_YEAR} · GESTIÓN FINANCIERA INTELIGENTE
-        </div>
+        <Dial ratio={0.62} label="Esfera decorativa de FinanControl" className="auth-dial">
+          <strong className="dial-brand">FC</strong>
+        </Dial>
+
+        <p className="left-footer">FinanControl © {CURRENT_YEAR}</p>
       </section>
 
       <section className="auth-right">
         <div className="auth-card">
           <div className="form-heading">
-            <span className="eyebrow">BIENVENIDO</span>
             <h2>{isRegister ? 'Crear una cuenta' : 'Iniciar sesión'}</h2>
             <p>
               {isRegister
                 ? 'Regístrate para comenzar a organizar tu dinero.'
-                : 'Ingresa tus datos para acceder a tu cuenta.'}
+                : 'Entra con tu correo y contraseña.'}
             </p>
           </div>
 
@@ -175,7 +173,7 @@ export function AuthPage() {
             </button>
           </div>
 
-          <p className="security-note">🔒 Tus datos financieros están protegidos.</p>
+          <p className="security-note">Solo tú puedes ver tus movimientos, presupuestos y metas.</p>
         </div>
       </section>
     </main>

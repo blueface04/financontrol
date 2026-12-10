@@ -164,7 +164,6 @@ export function AdminConsole({
       <section className="dashboard-content">
         <header className="dashboard-header">
           <div>
-            <span className="eyebrow admin-eyebrow">ADMINISTRACIÓN</span>
             <h1>{current.title}</h1>
             <p>{current.description}</p>
           </div>

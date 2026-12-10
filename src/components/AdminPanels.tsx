@@ -27,6 +27,7 @@ import {
   isRecentlyActive,
   type UserStatusFilter
 } from '../utils/admin'
+import { CHART_THEME } from '../constants'
 import { Field } from './ui'
 
 // ---------- Resumen ----------
@@ -82,8 +83,8 @@ export function OverviewPanel({ stats }: { stats: AdminStats }) {
                 <YAxis allowDecimals={false} width={40} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="Registros" fill="#4F46E5" radius={[5, 5, 0, 0]} />
-                <Bar dataKey="Movimientos" fill="#06B6D4" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="Registros" fill={CHART_THEME.platinum} radius={[3, 3, 0, 0]} maxBarSize={22} />
+                <Bar dataKey="Movimientos" fill={CHART_THEME.accent} radius={[3, 3, 0, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -112,7 +112,7 @@ function GoalCard({
       <div className="section-heading">
         <h3>{goal.title}</h3>
         <span
-          className={`budget-badge ${isCompleted ? 'budget-badge-normal' : 'budget-badge-warning'}`}
+          className={`budget-badge ${isCompleted ? 'budget-badge-normal' : 'budget-badge-goal'}`}
         >
           {isCompleted ? '✓ Meta lograda' : `${rawPct.toFixed(0)}%`}
         </span>
@@ -134,7 +134,7 @@ function GoalCard({
         aria-label={`Progreso de ${goal.title}`}
       >
         <div
-          className={`budget-progress-fill ${isCompleted ? '' : 'budget-progress-warning'}`}
+          className={`budget-progress-fill ${isCompleted ? '' : 'budget-progress-goal'}`}
           style={{ width: `${barPct}%` }}
         />
       </div>
