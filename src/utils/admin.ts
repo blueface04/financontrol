@@ -15,7 +15,10 @@ export const ACTION_LABELS: Record<string, string> = {
   suspend_user: 'Suspendió la cuenta de',
   reactivate_user: 'Reactivó la cuenta de',
   grant_admin: 'Dio rol de administrador a',
-  revoke_admin: 'Quitó el rol de administrador a'
+  revoke_admin: 'Quitó el rol de administrador a',
+  delete_user: 'Eliminó la cuenta y todos los datos de',
+  reply_ticket:'Respondió la solicitud de soporte de',
+  update_ticket: 'Cambió el estado de la solicitud de soporte de'
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000

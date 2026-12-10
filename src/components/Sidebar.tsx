@@ -15,6 +15,7 @@ export function Sidebar({
   activeAnchor,
   onNavigate,
   onOpenSettings,
+  onOpenSupport,
   theme,
   onToggleTheme,
   userName,
@@ -24,6 +25,7 @@ export function Sidebar({
   activeAnchor: DashboardAnchor
   onNavigate: (anchor: DashboardAnchor) => void
   onOpenSettings: () => void
+  onOpenSupport: () => void
   theme: ThemeMode
   onToggleTheme: () => void
   userName: string
@@ -62,6 +64,15 @@ export function Sidebar({
           onClick={onOpenSettings}
         >
           <span aria-hidden="true">⚙</span>&nbsp; Configuración
+        </button>
+
+        <button
+          type="button"
+          className={`nav-item ${activeSection === 'support' ? 'active' : ''}`}
+          aria-current={activeSection === 'support' ? 'page' : undefined}
+          onClick={onOpenSupport}
+        >
+          <span aria-hidden="true">?</span>&nbsp; Soporte
         </button>
       </nav>
 

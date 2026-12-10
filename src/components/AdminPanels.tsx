@@ -10,6 +10,7 @@ import {
   YAxis
 } from 'recharts'
 import {
+  deleteUser,
   setUserAdmin,
   setUserBanned,
   type AdminStats,
@@ -198,7 +199,7 @@ export function UsersPanel({
   )
 }
 
-type PendingAction = 'ban' | 'unban' | 'grant' | 'revoke'
+type PendingAction = 'ban' | 'unban' | 'grant' | 'revoke' | 'delete'
 
 const ACTION_COPY: Record<PendingAction, { question: string; confirm: string; done: string }> = {
   ban: {
@@ -221,6 +222,12 @@ const ACTION_COPY: Record<PendingAction, { question: string; confirm: string; do
     question: 'Su cuenta volverá a ser de cliente: verá su panel financiero y no esta consola.',
     confirm: 'Sí, quitar rol',
     done: 'Rol de administrador retirado'
+  },
+  delete: {
+    question:
+      'Se borrarán para siempre la cuenta, sus movimientos, presupuestos, metas y solicitudes de soporte. No se puede deshacer.',
+    confirm: 'Eliminar definitivamente',
+    done: 'Cuenta eliminada'
   }
 }
 
@@ -241,14 +248,19 @@ function UserRow({
 }) {
   const [pending, setPending] = useState<PendingAction | null>(null)
   const [busy, setBusy] = useState(false)
+  const [confirmEmail, setConfirmEmail] = useState('')
+  const emailMatches = confirmEmail.trim().toLowerCase() === user.email.toLowerCase()
 
   const run = async () => {
     if (!pending) return
+    if (pending === 'delete' && !emailMatches) return
     setBusy(true)
     const { error } =
-      pending === 'ban' || pending === 'unban'
-        ? await setUserBanned(user.id, pending === 'ban')
-        : await setUserAdmin(user.id, pending === 'grant')
+      pending === 'delete'
+        ? await deleteUser(user.id, confirmEmail)
+        : pending === 'ban' || pending === 'unban'
+          ? await setUserBanned(user.id, pending === 'ban')
+          : await setUserAdmin(user.id, pending === 'grant')
     setBusy(false)
     if (error) {
       onError(error)
@@ -309,12 +321,27 @@ function UserRow({
         ) : pending ? (
           <div className="admin-confirm">
             <small>{ACTION_COPY[pending].question}</small>
+            {pending === 'delete' && (
+              <Field label="Escribe su correo para confirmar">
+                <input
+                  type="email"
+                  value={confirmEmail}
+                  onChange={e => setConfirmEmail(e.target.value)}
+                  placeholder={user.email}
+                  autoComplete="off"
+                />
+              </Field>
+            )}
             <div className="header-actions">
               <button
                 type="button"
-                className={pending === 'ban' || pending === 'revoke' ? 'delete-button' : 'primary-button admin-small-button'}
+                className={
+                  pending === 'ban' || pending === 'revoke' || pending === 'delete'
+                    ? 'delete-button'
+                    : 'primary-button admin-small-button'
+                }
                 onClick={run}
-                disabled={busy}
+                disabled={busy || (pending === 'delete' && !emailMatches)}
               >
                 {busy ? 'Aplicando...' : ACTION_COPY[pending].confirm}
               </button>
@@ -349,6 +376,18 @@ function UserRow({
                   </button>
                 )}
               </>
+            )}
+            {!user.is_admin && (
+              <button
+                type="button"
+                className="delete-button"
+                onClick={() => {
+                  setConfirmEmail('')
+                  setPending('delete')
+                }}
+              >
+                Eliminar
+              </button>
             )}
           </div>
         )}

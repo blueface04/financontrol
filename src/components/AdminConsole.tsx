@@ -11,6 +11,8 @@ import {
   type AuditEntry
 } from '../lib/admin'
 import { supabase } from '../lib/supabase'
+import { fetchAdminTickets, type AdminSupportTicket } from '../lib/support'
+import { AdminSupportPanel } from './AdminSupportPanel'
 import type { Preferences } from '../types'
 import { AuditPanel, OverviewPanel, UsersPanel } from './AdminPanels'
 import { ResponsiveSidebar } from './ResponsiveSidebar'
@@ -18,7 +20,7 @@ import { ProfileForm } from './SettingsSection'
 import { ThemeToggle } from './ThemeToggle'
 import { Toasts } from './ui'
 
-type AdminView = 'overview' | 'users' | 'audit' | 'account'
+type AdminView = 'overview' | 'users' | 'support' | 'audit' | 'account'
 
 const VIEWS: { value: AdminView; icon: string; label: string; title: string; description: string }[] = [
   {
@@ -34,6 +36,13 @@ const VIEWS: { value: AdminView; icon: string; label: string; title: string; des
     label: 'Usuarios',
     title: 'Gestión de usuarios',
     description: 'Busca cuentas, revisa su actividad, suspéndelas o gestiona los administradores.'
+  },
+  {
+    value: 'support',
+    icon: '?',
+    label: 'Soporte',
+    title: 'Solicitudes de soporte',
+    description: 'Mensajes enviados desde Soporte. Responde aquí o por correo, y cierra las resueltas.'
   },
   {
     value: 'audit',
@@ -68,19 +77,24 @@ export function AdminConsole({
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [users, setUsers] = useState<AdminUser[]>([])
   const [audit, setAudit] = useState<AuditEntry[]>([])
+  const [tickets, setTickets] = useState<AdminSupportTicket[]>([])
+  const openTickets = tickets.filter(t => t.status === 'open').length
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchAdminStats(), fetchAdminUsers(), fetchAuditLog(100)]).then(
-      ([statsResult, usersResult, auditResult]) => {
+    Promise.all([fetchAdminStats(), fetchAdminUsers(), fetchAuditLog(100), fetchAdminTickets()]).then(
+      ([statsResult, usersResult, auditResult, ticketsResult]) => {
         if (!active) return
         setStats(statsResult.data)
         setUsers(usersResult.data ?? [])
         setAudit(auditResult.data ?? [])
-        setLoadError(statsResult.error || usersResult.error || auditResult.error)
+        setTickets(ticketsResult.data)
+        setLoadError(
+          statsResult.error || usersResult.error || auditResult.error || ticketsResult.error
+        )
         setLoading(false)
       }
     )
@@ -144,6 +158,12 @@ export function AdminConsole({
               <span aria-hidden="true">{v.icon}</span>&nbsp; {v.label}
               {v.value === 'users' && users.length > 0 && (
                 <span className="admin-nav-count">{users.length}</span>
+              )}
+              {v.value === 'support' && openTickets > 0 && (
+                <span className="admin-nav-count admin-nav-count-alert">
+                  {openTickets}
+                  <span className="visually-hidden"> abiertas</span>
+                </span>
               )}
             </button>
           ))}
@@ -256,6 +276,14 @@ export function AdminConsole({
                 users={users}
                 now={now}
                 currentUserId={user.id}
+                onChanged={refresh}
+                onSuccess={feedback.success}
+                onError={feedback.fail}
+              />
+            )}
+            {view === 'support' && (
+              <AdminSupportPanel
+                tickets={tickets}
                 onChanged={refresh}
                 onSuccess={feedback.success}
                 onError={feedback.fail}

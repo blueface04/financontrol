@@ -36,6 +36,7 @@ import { RecurringBanner, SummaryCards } from './Overview'
 import { ReportsSection } from './ReportsSection'
 import { SettingsSection, type ImportOutcome } from './SettingsSection'
 import { Sidebar } from './Sidebar'
+import { SupportSection } from './SupportCenter'
 import { TransactionsSection } from './TransactionsSection'
 import { Toasts } from './ui'
 
@@ -374,6 +375,10 @@ export function Dashboard({
           setActiveSection('settings')
           setSettingsView('main')
         }}
+        onOpenSupport={() => {
+          setActiveSection('support')
+          window.scrollTo({ top: 0 })
+        }}
         theme={preferences.theme}
         onToggleTheme={toggleTheme}
         userName={userName}
@@ -570,6 +575,8 @@ export function Dashboard({
               }
             />
           </>
+        ) : activeSection === 'support' ? (
+          <SupportSection account={{ name: userName, email: user.email ?? '' }} />
         ) : (
           <SettingsSection
             view={settingsView}

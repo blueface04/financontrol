@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { Dial } from './Dial'
+import { SupportCenter } from './SupportCenter'
 import { Field, PasswordInput } from './ui'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -21,6 +22,7 @@ export function AuthPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [fullName, setFullName] = useState('')
+  const [showSupport, setShowSupport] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -101,106 +103,130 @@ export function AuthPage() {
       </section>
 
       <section className="auth-right">
-        <div className="auth-card">
-          <div className="form-heading">
-            <h2>{isRegister ? 'Crear una cuenta' : 'Iniciar sesión'}</h2>
-            <p>
-              {isRegister
-                ? 'Regístrate para comenzar a organizar tu dinero.'
-                : 'Entra con tu correo y contraseña.'}
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            {isRegister && (
-              <Field label="Nombre completo">
-                <input
-                  value={fullName}
-                  onChange={e => setFullName(e.target.value)}
-                  placeholder="Tu nombre"
-                  autoComplete="name"
-                  required
-                />
-              </Field>
-            )}
-
-            <Field label="Correo electrónico">
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="ejemplo@correo.com"
-                autoComplete="email"
-                required
-              />
-            </Field>
-
-            <Field label="Contraseña">
-              <PasswordInput
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                minLength={isRegister ? 8 : undefined}
-                autoComplete={isRegister ? 'new-password' : 'current-password'}
-                required
-              />
-            </Field>
-
-            {isRegister && (
-              <Field label="Confirmar contraseña">
-                <PasswordInput
-                  value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  autoComplete="new-password"
-                  aria-invalid={passwordsMismatch || undefined}
-                  aria-describedby={passwordsMismatch ? 'password-mismatch' : undefined}
-                  required
-                />
-              </Field>
-            )}
-            {isRegister && passwordsMismatch && (
-              <p id="password-mismatch" className="field-hint field-hint-error">
-                Las contraseñas no coinciden.
-              </p>
-            )}
-
-            {!isRegister && (
-              <button type="button" className="forgot-button" onClick={recoverPassword}>
-                ¿Olvidaste tu contraseña?
-              </button>
-            )}
-
-            {error && (
-              <div className="error-message" role="alert">
-                {error}
-              </div>
-            )}
-            {message && (
-              <div className="success-message" role="status">
-                {message}
-              </div>
-            )}
-
-            <button className="primary-button" disabled={loading}>
-              {loading ? 'Procesando...' : isRegister ? 'Crear mi cuenta' : 'Iniciar sesión'}
+        {showSupport ? (
+          <div className="auth-card auth-support-card">
+            <button type="button" className="auth-back-button" onClick={() => setShowSupport(false)}>
+              ← Volver a iniciar sesión
             </button>
-          </form>
+            <div className="form-heading">
+              <h2>Soporte</h2>
+              <p>Respuestas rápidas, o escríbenos y te contestamos por correo.</p>
+            </div>
+            <SupportCenter />
+          </div>
+        ) : (
+          <div className="auth-card">
+            <div className="form-heading">
+              <h2>{isRegister ? 'Crear una cuenta' : 'Iniciar sesión'}</h2>
+              <p>
+                {isRegister
+                  ? 'Regístrate para comenzar a organizar tu dinero.'
+                  : 'Entra con tu correo y contraseña.'}
+              </p>
+            </div>
 
-          <div className="switch-form">
-            {isRegister ? '¿Ya tienes una cuenta?' : '¿Todavía no tienes una cuenta?'}
+            <form onSubmit={handleSubmit}>
+              {isRegister && (
+                <Field label="Nombre completo">
+                  <input
+                    value={fullName}
+                    onChange={e => setFullName(e.target.value)}
+                    placeholder="Tu nombre"
+                    autoComplete="name"
+                    required
+                  />
+                </Field>
+              )}
+
+              <Field label="Correo electrónico">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="ejemplo@correo.com"
+                  autoComplete="email"
+                  required
+                />
+              </Field>
+
+              <Field label="Contraseña">
+                <PasswordInput
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  minLength={isRegister ? 8 : undefined}
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
+                  required
+                />
+              </Field>
+
+              {isRegister && (
+                <Field label="Confirmar contraseña">
+                  <PasswordInput
+                    value={confirmPassword}
+                    onChange={e => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    aria-invalid={passwordsMismatch || undefined}
+                    aria-describedby={passwordsMismatch ? 'password-mismatch' : undefined}
+                    required
+                  />
+                </Field>
+              )}
+              {isRegister && passwordsMismatch && (
+                <p id="password-mismatch" className="field-hint field-hint-error">
+                  Las contraseñas no coinciden.
+                </p>
+              )}
+
+              {!isRegister && (
+                <button type="button" className="forgot-button" onClick={recoverPassword}>
+                  ¿Olvidaste tu contraseña?
+                </button>
+              )}
+
+              {error && (
+                <div className="error-message" role="alert">
+                  {error}
+                </div>
+              )}
+              {message && (
+                <div className="success-message" role="status">
+                  {message}
+                </div>
+              )}
+
+              <button className="primary-button" disabled={loading}>
+                {loading ? 'Procesando...' : isRegister ? 'Crear mi cuenta' : 'Iniciar sesión'}
+              </button>
+            </form>
+
+            <div className="switch-form">
+              {isRegister ? '¿Ya tienes una cuenta?' : '¿Todavía no tienes una cuenta?'}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRegister(!isRegister)
+                  setConfirmPassword('')
+                  clearFeedback()
+                }}
+              >
+                {isRegister ? 'Inicia sesión' : 'Regístrate'}
+              </button>
+            </div>
+
+            <p className="security-note">Solo tú puedes ver tus movimientos, presupuestos y metas.</p>
+
             <button
               type="button"
+              className="auth-support-link"
               onClick={() => {
-                setIsRegister(!isRegister)
-                setConfirmPassword('')
                 clearFeedback()
+                setShowSupport(true)
               }}
             >
-              {isRegister ? 'Inicia sesión' : 'Regístrate'}
+              ¿Necesitas ayuda? Ir a soporte
             </button>
           </div>
-
-          <p className="security-note">Solo tú puedes ver tus movimientos, presupuestos y metas.</p>
-        </div>
+        )}
       </section>
 
       {/* Último en el documento: en móvil queda al final de la página; en

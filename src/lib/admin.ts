@@ -79,5 +79,9 @@ export const fetchAuditLog = (maxRows = 100) =>
 export const setUserBanned = (target: string, banned: boolean) =>
   call<null>('admin_set_user_banned', { target, banned })
 
-export const setUserAdmin = (target: string, makeAdmin: boolean) =>
+/** Borra la cuenta y, en cascada, todos sus datos. Irreversible. */
+export const deleteUser = (target: string, confirmEmail: string) =>
+  call<null>('admin_delete_user', { target, confirm_email: confirmEmail })
+
+export const setUserAdmin =(target: string, makeAdmin: boolean) =>
   call<null>('admin_set_admin', { target, make_admin: makeAdmin })
