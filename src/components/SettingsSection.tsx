@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import { ALERT_THRESHOLDS } from '../constants'
 import type { ActionResult, Currency, Preferences, SettingsView } from '../types'
 import { ThemeToggle } from './ThemeToggle'
@@ -12,7 +12,7 @@ export type ImportOutcome = {
 type Props = {
   view: SettingsView
   onChangeView: (view: SettingsView) => void
-  email: string
+  contact: string
   displayName: string
   profileLoading: boolean
   onSaveName: (name: string) => Promise<ActionResult>
@@ -20,7 +20,7 @@ type Props = {
   onToggleTheme: () => void
   onChangeCurrency: (currency: Currency) => void
   onChangeThreshold: (threshold: number) => void
-  onSendPasswordReset: () => void
+  passwordChange: ReactNode
   counts: { transactions: number; budgets: number; goals: number }
   onImport: (file: File) => Promise<ImportOutcome | string>
   onExportAllExcel: () => void
@@ -32,7 +32,7 @@ const OPTIONS: { view: SettingsView; icon: string; title: string; detail: (p: Pr
     view: 'profile',
     icon: '👤',
     title: 'Configurar perfil',
-    detail: () => 'Actualiza tu nombre y consulta tu correo electrónico.'
+    detail: () => 'Actualiza tu nombre y consulta tu teléfono o correo.'
   },
   {
     view: 'language',
@@ -107,7 +107,7 @@ export function SettingsSection(props: Props) {
 
       {view === 'profile' && (
         <ProfileForm
-          email={props.email}
+          contact={props.contact}
           initialName={props.displayName}
           loading={props.profileLoading}
           onSave={props.onSaveName}
@@ -165,9 +165,7 @@ export function SettingsSection(props: Props) {
       {view === 'security' && (
         <div className="settings-detail">
           <p>Sesión protegida mediante autenticación de Supabase.</p>
-          <button type="button" className="secondary-button" onClick={props.onSendPasswordReset}>
-            Enviar enlace de cambio de contraseña
-          </button>
+          {props.passwordChange}
         </div>
       )}
 
@@ -177,12 +175,12 @@ export function SettingsSection(props: Props) {
 }
 
 export function ProfileForm({
-  email,
+  contact,
   initialName,
   loading,
   onSave
 }: {
-  email: string
+  contact: string
   initialName: string
   loading: boolean
   onSave: (name: string) => Promise<ActionResult>
@@ -204,8 +202,8 @@ export function ProfileForm({
 
   return (
     <form onSubmit={handleSubmit} className="transaction-form">
-      <Field label="Correo electrónico">
-        <input type="email" value={email} disabled />
+      <Field label={contact.includes('@') ? 'Correo electrónico' : 'Teléfono'}>
+        <input value={contact} disabled />
       </Field>
 
       <Field label="Nombre completo">

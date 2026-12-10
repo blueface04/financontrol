@@ -8,7 +8,7 @@ export const USER_STATUS_FILTERS: { value: UserStatusFilter; label: string }[] =
   { value: 'inactive', label: 'Inactivos (+30 días)' },
   { value: 'banned', label: 'Suspendidos' },
   { value: 'admins', label: 'Administradores' },
-  { value: 'unconfirmed', label: 'Sin confirmar correo' }
+  { value: 'unconfirmed', label: 'Sin confirmar' }
 ]
 
 export const ACTION_LABELS: Record<string, string> = {

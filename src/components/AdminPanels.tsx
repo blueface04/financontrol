@@ -57,7 +57,7 @@ export function OverviewPanel({ stats }: { stats: AdminStats }) {
     },
     { label: 'Administradores', value: stats.admins },
     { label: 'Cuentas suspendidas', value: stats.banned_users },
-    { label: 'Correo sin confirmar', value: stats.unconfirmed_users }
+    { label: 'Sin confirmar', value: stats.unconfirmed_users }
   ]
 
   return (
@@ -142,7 +142,7 @@ export function UsersPanel({
         <Field label="Buscar usuario" className="filter-group">
           <input
             type="search"
-            placeholder="Nombre o correo..."
+            placeholder="Nombre, teléfono o correo..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />

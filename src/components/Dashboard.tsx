@@ -28,10 +28,12 @@ import {
   type ListFilters
 } from '../utils/finance'
 import { getTodayISO } from '../utils/money'
+import { contactOf } from '../utils/phone'
 import { BudgetsSection } from './BudgetsSection'
 import { ChartsSection } from './ChartsSection'
 import { BudgetModal, GoalModal, TransactionModal } from './FormModals'
 import { GoalsSection } from './GoalsSection'
+import { PasswordChange } from './PasswordChange'
 import { RecurringBanner, SummaryCards } from './Overview'
 import { ReportsSection } from './ReportsSection'
 import { SettingsSection, type ImportOutcome } from './SettingsSection'
@@ -352,16 +354,6 @@ export function Dashboard({
     if (error) feedback.fail(error.message)
   }
 
-  const sendPasswordReset = async () => {
-    feedback.clear()
-    if (!user.email) return
-    const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${window.location.origin}/`
-    })
-    if (error) feedback.fail(error.message)
-    else feedback.success('Te enviamos un enlace para restablecer tu contraseña.')
-  }
-
   // ---------- Render ----------
 
   return (
@@ -574,7 +566,7 @@ export function Dashboard({
           <SettingsSection
             view={settingsView}
             onChangeView={setSettingsView}
-            email={user.email ?? ''}
+            contact={contactOf(user)}
             displayName={userName}
             profileLoading={profile.loading}
             onSaveName={async name => {
@@ -594,7 +586,9 @@ export function Dashboard({
                 `Alerta preventiva configurada al ${next}% del presupuesto.`
               )
             }
-            onSendPasswordReset={sendPasswordReset}
+            passwordChange={
+              <PasswordChange user={user} onSuccess={feedback.success} onError={feedback.fail} />
+            }
             counts={{
               transactions: transactions.items.length,
               budgets: budgets.items.length,

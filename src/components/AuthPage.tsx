@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { formatPhone, isEmailIdentifier, normalizePhone } from '../utils/phone'
 import { Dial } from './Dial'
 import { Field } from './ui'
 
@@ -7,19 +8,52 @@ const CURRENT_YEAR = new Date().getFullYear()
 
 const translateAuthError = (message: string) => {
   const m = message.toLowerCase()
-  if (m.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.'
+  if (m.includes('invalid login credentials')) return 'Teléfono, correo o contraseña incorrectos.'
   if (m.includes('email not confirmed')) return 'Confirma tu correo antes de iniciar sesión.'
-  if (m.includes('already registered')) return 'Ya existe una cuenta con ese correo.'
+  if (m.includes('phone not confirmed')) return 'Confirma tu teléfono antes de iniciar sesión.'
+  if (m.includes('already registered') || m.includes('already exists'))
+    return 'Ya existe una cuenta con ese teléfono.'
   if (m.includes('password should be')) return 'La contraseña debe tener al menos 8 caracteres.'
-  if (m.includes('rate limit')) return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'
+  if (m.includes('token has expired or is invalid') || m.includes('otp_expired'))
+    return 'El código no es válido o ya caducó. Pide uno nuevo.'
+  if (m.includes('signups not allowed for otp') || m.includes('user not found'))
+    return 'No hay ninguna cuenta con ese teléfono.'
+  if (m.includes('phone provider') || m.includes('sending sms') || m.includes('sms send'))
+    return 'No se pudo enviar el SMS. Inténtalo de nuevo más tarde.'
+  if (m.includes('rate limit') || m.includes('only request this after'))
+    return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'
   return message
 }
 
+const INVALID_PHONE = 'Escribe un teléfono válido, por ejemplo 809-555-1234 o +34 612 345 678.'
+
+/*
+ * login     → teléfono (o correo, para las cuentas antiguas) y contraseña
+ * register  → nombre, teléfono y contraseña; Supabase envía un código por SMS
+ * verify    → código del SMS que confirma el registro
+ * recover   → teléfono y nueva contraseña; se envía un código por SMS
+ * recoverCode → código del SMS; al validarlo se guarda la nueva contraseña
+ */
+type Mode = 'login' | 'register' | 'verify' | 'recover' | 'recoverCode'
+
+const HEADINGS: Record<Mode, { title: string; detail: string }> = {
+  login: { title: 'Iniciar sesión', detail: 'Entra con tu teléfono y contraseña.' },
+  register: { title: 'Crear una cuenta', detail: 'Regístrate para comenzar a organizar tu dinero.' },
+  verify: { title: 'Confirma tu teléfono', detail: '' },
+  recover: {
+    title: 'Recuperar contraseña',
+    detail: 'Te enviaremos un código por SMS para confirmar que el teléfono es tuyo.'
+  },
+  recoverCode: { title: 'Escribe el código', detail: '' }
+}
+
 export function AuthPage() {
-  const [isRegister, setIsRegister] = useState(false)
-  const [email, setEmail] = useState('')
+  const [mode, setMode] = useState<Mode>('login')
+  const [identifier, setIdentifier] = useState('')
+  const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
+  const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -29,39 +63,124 @@ export function AuthPage() {
     setMessage('')
   }
 
+  const goTo = (next: Mode) => {
+    clearFeedback()
+    setCode('')
+    if (next === 'login' || next === 'register' || next === 'recover') setPassword('')
+    setMode(next)
+  }
+
+  /** El número validado del formulario actual, o null tras mostrar el error. */
+  const requirePhone = (value: string) => {
+    const normalized = normalizePhone(value)
+    if (!normalized) setError(INVALID_PHONE)
+    return normalized
+  }
+
+  const sentTo = (target: string) => `Te enviamos un código por SMS al ${formatPhone(target)}.`
+
+  const register = async () => {
+    const target = requirePhone(phone)
+    if (!target) return
+    const { data, error } = await supabase.auth.signUp({
+      phone: target,
+      password,
+      options: { data: { full_name: fullName.trim() } }
+    })
+    if (error) return setError(translateAuthError(error.message))
+    // Con la confirmación desactivada en Supabase la sesión llega directamente.
+    if (data.session) return
+    setPhone(target)
+    setMode('verify')
+    setMessage(sentTo(target))
+  }
+
+  const login = async () => {
+    const value = identifier.trim()
+    if (isEmailIdentifier(value)) {
+      const { error } = await supabase.auth.signInWithPassword({ email: value, password })
+      if (error) setError(translateAuthError(error.message))
+      return
+    }
+
+    const target = requirePhone(value)
+    if (!target) return
+    const { error } = await supabase.auth.signInWithPassword({ phone: target, password })
+    if (!error) return
+    // Registro sin terminar: se reenvía el código y se pide confirmarlo.
+    if (error.message.toLowerCase().includes('phone not confirmed')) {
+      setPhone(target)
+      setMode('verify')
+      const { error: resendError } = await supabase.auth.resend({ type: 'sms', phone: target })
+      if (resendError) setError(translateAuthError(resendError.message))
+      else setMessage('Tu teléfono aún no está confirmado. ' + sentTo(target))
+      return
+    }
+    setError(translateAuthError(error.message))
+  }
+
+  const verifySignup = async () => {
+    const { error } = await supabase.auth.verifyOtp({ phone, token: code.trim(), type: 'sms' })
+    // Si todo va bien, la sesión nueva lleva al panel.
+    if (error) setError(translateAuthError(error.message))
+  }
+
+  const sendRecoveryCode = async () => {
+    const target = requirePhone(phone)
+    if (!target) return
+    const { error } = await supabase.auth.signInWithOtp({
+      phone: target,
+      options: { shouldCreateUser: false }
+    })
+    if (error) return setError(translateAuthError(error.message))
+    setPhone(target)
+    setMode('recoverCode')
+    setMessage(sentTo(target))
+  }
+
+  const verifyRecovery = async () => {
+    const { error } = await supabase.auth.verifyOtp({ phone, token: code.trim(), type: 'sms' })
+    if (error) return setError(translateAuthError(error.message))
+    // El código abre una sesión: se guarda la contraseña nueva antes de entrar.
+    const { error: updateError } = await supabase.auth.updateUser({ password })
+    if (updateError) setError(translateAuthError(updateError.message))
+  }
+
+  const resendCode = async () => {
+    clearFeedback()
+    setLoading(true)
+    const { error } =
+      mode === 'verify'
+        ? await supabase.auth.resend({ type: 'sms', phone })
+        : await supabase.auth.signInWithOtp({ phone, options: { shouldCreateUser: false } })
+    setLoading(false)
+    if (error) setError(translateAuthError(error.message))
+    else setMessage('Código reenviado. ' + sentTo(phone))
+  }
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setLoading(true)
     clearFeedback()
-
-    if (isRegister) {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: { data: { full_name: fullName.trim() } }
-      })
-      if (error) setError(translateAuthError(error.message))
-      else if (data.session) setMessage('¡Cuenta creada correctamente!')
-      else setMessage('Cuenta creada. Revisa tu correo para confirmar el registro.')
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-      if (error) setError(translateAuthError(error.message))
+    const actions: Record<Mode, () => Promise<void>> = {
+      login,
+      register,
+      verify: verifySignup,
+      recover: sendRecoveryCode,
+      recoverCode: verifyRecovery
     }
-
+    await actions[mode]()
     setLoading(false)
   }
 
-  const recoverPassword = async () => {
-    clearFeedback()
-    if (!email.trim()) {
-      setError('Escribe tu correo electrónico primero.')
-      return
-    }
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/`
-    })
-    if (error) setError(translateAuthError(error.message))
-    else setMessage('Revisa tu correo para recuperar tu contraseña.')
+  const isCodeStep = mode === 'verify' || mode === 'recoverCode'
+  const heading = HEADINGS[mode]
+  const submitLabel: Record<Mode, string> = {
+    login: 'Iniciar sesión',
+    register: 'Crear mi cuenta',
+    verify: 'Confirmar teléfono',
+    recover: 'Enviar código por SMS',
+    recoverCode: 'Cambiar contraseña'
   }
 
   return (
@@ -94,16 +213,12 @@ export function AuthPage() {
       <section className="auth-right">
         <div className="auth-card">
           <div className="form-heading">
-            <h2>{isRegister ? 'Crear una cuenta' : 'Iniciar sesión'}</h2>
-            <p>
-              {isRegister
-                ? 'Regístrate para comenzar a organizar tu dinero.'
-                : 'Entra con tu correo y contraseña.'}
-            </p>
+            <h2>{heading.title}</h2>
+            <p>{isCodeStep ? `Escribe el código de 6 dígitos que enviamos al ${formatPhone(phone)}.` : heading.detail}</p>
           </div>
 
           <form onSubmit={handleSubmit}>
-            {isRegister && (
+            {mode === 'register' && (
               <Field label="Nombre completo">
                 <input
                   value={fullName}
@@ -115,31 +230,76 @@ export function AuthPage() {
               </Field>
             )}
 
-            <Field label="Correo electrónico">
-              <input
-                type="email"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="ejemplo@correo.com"
-                autoComplete="email"
-                required
-              />
-            </Field>
+            {mode === 'login' && (
+              <Field label="Teléfono o correo">
+                <input
+                  value={identifier}
+                  onChange={e => setIdentifier(e.target.value)}
+                  placeholder="809-555-1234"
+                  autoComplete="username"
+                  required
+                />
+              </Field>
+            )}
 
-            <Field label="Contraseña">
-              <input
-                type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                minLength={isRegister ? 8 : undefined}
-                autoComplete={isRegister ? 'new-password' : 'current-password'}
-                required
-              />
-            </Field>
+            {(mode === 'register' || mode === 'recover') && (
+              <Field label="Teléfono móvil">
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  placeholder="809-555-1234"
+                  autoComplete="tel"
+                  required
+                />
+              </Field>
+            )}
 
-            {!isRegister && (
-              <button type="button" className="forgot-button" onClick={recoverPassword}>
+            {(mode === 'login' || mode === 'register' || mode === 'recover') && (
+              <Field label={mode === 'recover' ? 'Nueva contraseña' : 'Contraseña'}>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  minLength={mode === 'login' ? undefined : 8}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  required
+                />
+              </Field>
+            )}
+
+            {isCodeStep && (
+              <Field label="Código de verificación">
+                <input
+                  value={code}
+                  onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="123456"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="\d{6}"
+                  maxLength={6}
+                  required
+                />
+              </Field>
+            )}
+
+            {mode === 'login' && (
+              <button
+                type="button"
+                className="forgot-button"
+                onClick={() => {
+                  const typed = identifier.trim()
+                  if (typed && !isEmailIdentifier(typed)) setPhone(typed)
+                  goTo('recover')
+                }}
+              >
                 ¿Olvidaste tu contraseña?
+              </button>
+            )}
+
+            {isCodeStep && (
+              <button type="button" className="forgot-button" onClick={resendCode} disabled={loading}>
+                Reenviar código
               </button>
             )}
 
@@ -155,21 +315,30 @@ export function AuthPage() {
             )}
 
             <button className="primary-button" disabled={loading}>
-              {loading ? 'Procesando...' : isRegister ? 'Crear mi cuenta' : 'Iniciar sesión'}
+              {loading ? 'Procesando...' : submitLabel[mode]}
             </button>
           </form>
 
           <div className="switch-form">
-            {isRegister ? '¿Ya tienes una cuenta?' : '¿Todavía no tienes una cuenta?'}
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegister(!isRegister)
-                clearFeedback()
-              }}
-            >
-              {isRegister ? 'Inicia sesión' : 'Regístrate'}
-            </button>
+            {mode === 'login' ? (
+              <>
+                ¿Todavía no tienes una cuenta?
+                <button type="button" onClick={() => goTo('register')}>
+                  Regístrate
+                </button>
+              </>
+            ) : mode === 'register' ? (
+              <>
+                ¿Ya tienes una cuenta?
+                <button type="button" onClick={() => goTo('login')}>
+                  Inicia sesión
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => goTo('login')}>
+                Volver a iniciar sesión
+              </button>
+            )}
           </div>
 
           <p className="security-note">Solo tú puedes ver tus movimientos, presupuestos y metas.</p>

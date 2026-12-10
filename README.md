@@ -10,7 +10,7 @@
 
 **Aplicación web de finanzas personales** para registrar ingresos y gastos en varias monedas, controlar presupuestos mensuales, ahorrar con metas y generar reportes. Incluye una **consola de administración** independiente para gestionar la plataforma sin acceder a los datos financieros de los usuarios.
 
-**Demo en vivo:** https://financontrol-sable.vercel.app (crea una cuenta con tu correo para probarla).
+**Demo en vivo:** https://financontrol-sable.vercel.app (crea una cuenta con tu teléfono para probarla).
 
 ---
 
@@ -113,6 +113,14 @@ npm run dev
 VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
 VITE_SUPABASE_ANON_KEY=tu-clave-anon
 ```
+
+**Confirmación por SMS:** las cuentas se registran con número de teléfono y se confirman con un código de 6 dígitos que llega por SMS (también la recuperación y el cambio de contraseña). En Supabase → *Authentication → Sign In / Providers → Phone*:
+
+1. Activa el proveedor **Phone** y la opción **Confirm phone**.
+2. Elige un proveedor de SMS (Twilio, Twilio Verify, MessageBird, Vonage o Textlocal) y pega sus credenciales.
+3. Opcional: en *Rate Limits* ajusta cuántos SMS por hora se permiten.
+
+Las cuentas antiguas con correo pueden seguir entrando escribiendo su correo en el campo de inicio de sesión.
 
 **Base de datos:** las tablas base (`transactions`, `budgets`, `goals`, `profiles`) se crearon desde el panel de Supabase. Las migraciones de [`supabase/migrations/`](supabase/migrations) aplican sobre ellas la seguridad, los índices, las restricciones y la administración.
 

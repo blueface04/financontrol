@@ -12,7 +12,9 @@ import {
 } from '../lib/admin'
 import { supabase } from '../lib/supabase'
 import type { Preferences } from '../types'
+import { contactOf } from '../utils/phone'
 import { AuditPanel, OverviewPanel, UsersPanel } from './AdminPanels'
+import { PasswordChange } from './PasswordChange'
 import { ResponsiveSidebar } from './ResponsiveSidebar'
 import { ProfileForm } from './SettingsSection'
 import { ThemeToggle } from './ThemeToggle'
@@ -109,15 +111,6 @@ export function AdminConsole({
     if (error) feedback.fail(error.message)
   }
 
-  const sendPasswordReset = async () => {
-    if (!user.email) return
-    const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${window.location.origin}/`
-    })
-    if (error) feedback.fail(error.message)
-    else feedback.success('Te enviamos un enlace para restablecer tu contraseña.')
-  }
-
   return (
     <main className="finance-dashboard admin-console">
       <ResponsiveSidebar
@@ -211,7 +204,7 @@ export function AdminConsole({
               </div>
             </div>
             <ProfileForm
-              email={user.email ?? ''}
+              contact={contactOf(user)}
               initialName={userName}
               loading={profile.loading}
               onSave={async name => {
@@ -231,9 +224,7 @@ export function AdminConsole({
               </div>
             </div>
             <div className="settings-detail">
-              <button type="button" className="secondary-button" onClick={sendPasswordReset}>
-                Enviar enlace de cambio de contraseña
-              </button>
+              <PasswordChange user={user} onSuccess={feedback.success} onError={feedback.fail} />
             </div>
 
             <div className="section-heading admin-account-block">

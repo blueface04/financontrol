@@ -3,8 +3,9 @@ import type { User } from '@supabase/supabase-js'
 import { isAlertThreshold, isCurrency } from '../constants'
 import { supabase } from '../lib/supabase'
 import type { ActionResult, Preferences } from '../types'
+import { contactOf } from '../utils/phone'
 
-const fallbackNameOf = (user: User) => user.user_metadata?.full_name || user.email || 'Usuario'
+const fallbackNameOf = (user: User) => user.user_metadata?.full_name || contactOf(user) || 'Usuario'
 
 /**
  * Perfil del usuario en la tabla `profiles`. Al cargarlo aplica las preferencias
