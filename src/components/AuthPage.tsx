@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { Dial } from './Dial'
-import { Field } from './ui'
+import { Field, PasswordInput } from './ui'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -19,10 +19,14 @@ export function AuthPage() {
   const [isRegister, setIsRegister] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+
+  // Solo avisa cuando ya se escribió algo en la confirmación.
+  const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword
 
   const clearFeedback = () => {
     setError('')
@@ -35,6 +39,11 @@ export function AuthPage() {
     clearFeedback()
 
     if (isRegister) {
+      if (password !== confirmPassword) {
+        setError('Las contraseñas no coinciden.')
+        setLoading(false)
+        return
+      }
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -127,8 +136,7 @@ export function AuthPage() {
             </Field>
 
             <Field label="Contraseña">
-              <input
-                type="password"
+              <PasswordInput
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 minLength={isRegister ? 8 : undefined}
@@ -136,6 +144,24 @@ export function AuthPage() {
                 required
               />
             </Field>
+
+            {isRegister && (
+              <Field label="Confirmar contraseña">
+                <PasswordInput
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  aria-invalid={passwordsMismatch || undefined}
+                  aria-describedby={passwordsMismatch ? 'password-mismatch' : undefined}
+                  required
+                />
+              </Field>
+            )}
+            {isRegister && passwordsMismatch && (
+              <p id="password-mismatch" className="field-hint field-hint-error">
+                Las contraseñas no coinciden.
+              </p>
+            )}
 
             {!isRegister && (
               <button type="button" className="forgot-button" onClick={recoverPassword}>
@@ -165,6 +191,7 @@ export function AuthPage() {
               type="button"
               onClick={() => {
                 setIsRegister(!isRegister)
+                setConfirmPassword('')
                 clearFeedback()
               }}
             >
