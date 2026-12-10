@@ -99,7 +99,8 @@ export const parseImportRows = (
     const rowNumber = index + 2 // +1 por la cabecera, +1 porque Excel empieza en 1
     const skip = (reason: string) => result.skipped.push({ row: rowNumber, reason })
 
-    const description = String(pick(row, ['Descripción', 'description']) ?? '').trim()
+    // 200 = límite de la base de datos (transactions_description_length).
+    const description = String(pick(row, ['Descripción', 'description']) ?? '').trim().slice(0, 200)
     if (!description) return skip('sin descripción')
 
     const amount = parseAmount(pick(row, ['Monto', 'amount', 'Importe']))

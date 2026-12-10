@@ -5,13 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0B1424" />
-    <script>
-      // Aplica el tema guardado antes de pintar, para evitar un destello del tema equivocado.
-      document.documentElement.setAttribute(
-        'data-theme',
-        localStorage.getItem('financontrol_theme') === 'light' ? 'light' : 'dark'
-      )
-    </script>
+    <script src="/theme-init.js"></script>
     <meta name="description" content="FinanControl: controla tus ingresos, gastos, presupuestos y metas de ahorro." />
     <title>FinanControl</title>
   </head>
