@@ -870,12 +870,14 @@ input[type='date'] {
 
 /* ---------- Interruptor de tema ---------- */
 
+/* Texto a la izquierda, interruptor a la derecha (al borde del botón). */
 .theme-toggle {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 14px;
   width: 100%;
-  padding: 7px 12px 7px 7px;
+  padding: 6px 6px 6px 16px;
   border: 1px solid var(--engrave-strong);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -890,6 +892,7 @@ input[type='date'] {
   border-color: var(--accent);
 }
 
+/* Dentro de Configuración / Mi cuenta: ancho ajustado al contenido. */
 .theme-toggle-inline {
   width: auto;
 }

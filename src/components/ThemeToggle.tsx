@@ -73,6 +73,10 @@ export function ThemeToggle({
       className={`theme-toggle ${isDark ? 'is-dark' : 'is-light'} ${className}`}
       onClick={handleClick}
     >
+      <span className="theme-toggle-text">
+        Modo oscuro
+        <small aria-hidden="true">{isDark ? 'Activado' : 'Desactivado'}</small>
+      </span>
       <span className="theme-toggle-track" aria-hidden="true">
         <span className="theme-toggle-stars">
           <i />
@@ -89,10 +93,6 @@ export function ThemeToggle({
             <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
           </svg>
         </span>
-      </span>
-      <span className="theme-toggle-text">
-        Modo oscuro
-        <small aria-hidden="true">{isDark ? 'Activado' : 'Desactivado'}</small>
       </span>
     </button>
   )
