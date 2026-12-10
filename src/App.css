@@ -1770,6 +1770,11 @@ input[type='date'] {
   background: var(--surface);
 }
 
+.admin-user-filters .movement-count {
+  justify-self: start;
+  align-self: center;
+}
+
 .admin-table-wrapper {
   overflow-x: auto;
   border: 1px solid var(--engrave);
@@ -2225,6 +2230,98 @@ input[type='date'] {
   .admin-audit-list li {
     flex-direction: column;
     gap: 2px;
+  }
+
+  /* Usuarios en móvil: cada fila de la tabla pasa a ser una tarjeta con
+     sus datos etiquetados (data-label), en vez de 6 columnas apretadas. */
+  .admin-table-wrapper {
+    overflow: visible;
+    border: none;
+    background: none;
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .admin-table tr {
+    margin-bottom: 12px;
+    padding: 16px;
+    border: 1px solid var(--engrave);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .admin-table tbody tr:nth-child(n) td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--engrave);
+    text-align: right;
+  }
+
+  .admin-table tbody tr:nth-child(n) td:first-child {
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .admin-table tbody tr:nth-child(n) td:last-child {
+    display: block;
+    padding-bottom: 0;
+    border-bottom: none;
+    text-align: left;
+  }
+
+  .admin-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--text-2);
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .admin-user-cell,
+  .admin-actions-cell {
+    min-width: 0;
+  }
+
+  .admin-user-cell > div {
+    min-width: 0;
+  }
+
+  .admin-user-cell small {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-usage {
+    white-space: normal;
+  }
+
+  .admin-badges {
+    justify-content: flex-end;
+  }
+
+  .admin-actions-cell .header-actions {
+    justify-content: flex-start;
+  }
+
+  .admin-confirm {
+    max-width: none;
+    margin-left: 0;
   }
 
   .toast-container {

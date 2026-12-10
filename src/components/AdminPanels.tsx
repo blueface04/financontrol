@@ -277,14 +277,18 @@ function UserRow({
           </div>
         </div>
       </td>
-      <td title={formatDateTime(user.created_at)}>{formatDate(user.created_at)}</td>
-      <td title={formatDateTime(user.last_sign_in_at)}>{formatRelative(user.last_sign_in_at, now)}</td>
-      <td>
+      <td data-label="Alta" title={formatDateTime(user.created_at)}>
+        {formatDate(user.created_at)}
+      </td>
+      <td data-label="Último acceso" title={formatDateTime(user.last_sign_in_at)}>
+        {formatRelative(user.last_sign_in_at, now)}
+      </td>
+      <td data-label="Uso">
         <small className="admin-usage">
           {user.transactions_count} mov. · {user.budgets_count} pres. · {user.goals_count} metas
         </small>
       </td>
-      <td>
+      <td data-label="Estado">
         <div className="admin-badges">
           {user.is_admin && <span className="admin-badge admin-badge-admin">Admin</span>}
           {user.is_banned ? (
