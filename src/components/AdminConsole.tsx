@@ -18,7 +18,7 @@ import { AuditPanel, OverviewPanel, UsersPanel } from './AdminPanels'
 import { ResponsiveSidebar } from './ResponsiveSidebar'
 import { ProfileForm } from './SettingsSection'
 import { ThemeToggle } from './ThemeToggle'
-import { Toasts } from './ui'
+import { BrandLink, Toasts } from './ui'
 
 type AdminView = 'overview' | 'users' | 'support' | 'audit' | 'account'
 
@@ -137,12 +137,7 @@ export function AdminConsole({
       <ResponsiveSidebar
         className="admin-sidebar"
         panelLabel="Menú de administración"
-        brand={
-          <div className="brand">
-            <div className="brand-icon admin-brand-icon">FC</div>
-            <span>FinanControl</span>
-          </div>
-        }
+        brand={<BrandLink iconClassName="admin-brand-icon" onHome={() => setView('overview')} />}
       >
         <span className="admin-brand-tag">Consola de administración</span>
 

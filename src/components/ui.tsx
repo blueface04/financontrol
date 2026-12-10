@@ -30,6 +30,37 @@ export function Field({
   )
 }
 
+/**
+ * Logo de FinanControl que lleva a la vista principal. Es un enlace real a
+ * "/" (Ctrl+clic abre otra pestaña); el clic normal navega dentro de la app.
+ */
+export function BrandLink({
+  onHome,
+  iconClassName = ''
+}: {
+  onHome: () => void
+  iconClassName?: string
+}) {
+  return (
+    <a
+      href="/"
+      className="brand brand-link"
+      aria-label="FinanControl, ir a la página principal"
+      onClick={e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
+        e.preventDefault()
+        onHome()
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }}
+    >
+      <div className={`brand-icon ${iconClassName}`.trim()} aria-hidden="true">
+        FC
+      </div>
+      <span aria-hidden="true">FinanControl</span>
+    </a>
+  )
+}
+
 /** Campo de contraseña con botón para mostrar u ocultar lo escrito. */
 export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
   const [visible, setVisible] = useState(false)

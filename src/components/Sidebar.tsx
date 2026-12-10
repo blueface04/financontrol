@@ -1,6 +1,7 @@
 import type { DashboardAnchor, NavSection, ThemeMode } from '../types'
 import { ResponsiveSidebar } from './ResponsiveSidebar'
 import { ThemeToggle } from './ThemeToggle'
+import { BrandLink } from './ui'
 
 const DASHBOARD_LINKS: { anchor: DashboardAnchor; icon: string; label: string }[] = [
   { anchor: 'overview', icon: '▦', label: 'Resumen' },
@@ -34,12 +35,7 @@ export function Sidebar({
   return (
     <ResponsiveSidebar
       panelLabel="Menú"
-      brand={
-        <div className="brand">
-          <div className="brand-icon">FC</div>
-          <span>FinanControl</span>
-        </div>
-      }
+      brand={<BrandLink onHome={() => onNavigate('overview')} />}
     >
       <nav className="side-navigation" aria-label="Navegación principal">
         {DASHBOARD_LINKS.map(link => {

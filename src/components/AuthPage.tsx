@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { Dial } from './Dial'
 import { SupportCenter } from './SupportCenter'
-import { Field, PasswordInput } from './ui'
+import { BrandLink, Field, PasswordInput } from './ui'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -78,10 +78,14 @@ export function AuthPage() {
   return (
     <main className="auth-page">
       <section className="auth-left">
-        <div className="brand">
-          <div className="brand-icon">FC</div>
-          <span>FinanControl</span>
-        </div>
+        <BrandLink
+          onHome={() => {
+            setShowSupport(false)
+            setIsRegister(false)
+            setConfirmPassword('')
+            clearFeedback()
+          }}
+        />
 
         <div className="hero-content">
           <h1>Tu dinero, medido con precisión.</h1>
