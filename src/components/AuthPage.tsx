@@ -58,7 +58,7 @@ export function AuthPage() {
       return
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: window.location.origin
+      redirectTo: `${window.location.origin}/`
     })
     if (error) setError(translateAuthError(error.message))
     else setMessage('Revisa tu correo para recuperar tu contraseña.')

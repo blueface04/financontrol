@@ -110,7 +110,7 @@ export function AdminConsole({
   const sendPasswordReset = async () => {
     if (!user.email) return
     const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-      redirectTo: window.location.origin
+      redirectTo: `${window.location.origin}/`
     })
     if (error) feedback.fail(error.message)
     else feedback.success('Te enviamos un enlace para restablecer tu contraseña.')
