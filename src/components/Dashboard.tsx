@@ -384,7 +384,6 @@ export function Dashboard({
         <header
           ref={overviewRef}
           className="dashboard-header"
-          style={{ scrollMarginTop: '24px' }}
         >
           <div>
             <p className="header-date">{longDate}</p>
