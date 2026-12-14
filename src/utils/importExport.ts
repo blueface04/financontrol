@@ -1,10 +1,7 @@
 import * as XLSX from 'xlsx'
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
 import { TRANSACTION_CATEGORIES, isCurrency } from '../constants'
 import type { Currency, Transaction, TransactionInput, TransactionType } from '../types'
-import { formatCurrencyValue, roundMoney, toISODate } from './money'
-import { sumByType } from './finance'
+import { roundMoney, toISODate } from './money'
 
 // ---------- Importación ----------
 
@@ -163,38 +160,4 @@ export const exportToExcel = (list: Transaction[], fileSuffix: string) => {
   XLSX.writeFile(workbook, `FinanControl_${fileSuffix}.xlsx`)
 }
 
-export const exportToPDF = (
-  list: Transaction[],
-  options: { currency: Currency; periodLabel: string; fileName?: string }
-) => {
-  const { income, expense, balance } = sumByType(list)
-  const money = (v: number) => formatCurrencyValue(v, options.currency)
-  const doc = new jsPDF()
-
-  doc.setFontSize(20)
-  doc.text('FinanControl', 14, 20)
-  doc.setFontSize(12)
-  doc.text('Reporte financiero', 14, 30)
-  doc.setFontSize(10)
-  doc.text(`Período: ${options.periodLabel}`, 14, 39)
-  doc.text(`Moneda: ${options.currency}`, 14, 46)
-  doc.text(`Total de ingresos: ${money(income)}`, 14, 58)
-  doc.text(`Total de gastos: ${money(expense)}`, 14, 65)
-  doc.text(`Balance: ${money(balance)}`, 14, 72)
-
-  autoTable(doc, {
-    startY: 82,
-    head: [['Descripción', 'Tipo', 'Categoría', 'Monto', 'Fecha']],
-    body: list.map(t => [
-      t.description,
-      t.type === 'income' ? 'Ingreso' : 'Gasto',
-      t.category,
-      formatCurrencyValue(t.amount, t.currency),
-      t.transaction_date
-    ]),
-    styles: { fontSize: 8 },
-    headStyles: { fillColor: [2, 132, 199] }
-  })
-
-  doc.save(options.fileName ?? 'FinanControl_Reporte_Financiero.pdf')
-}
+export { exportToPDF } from './pdfReport'

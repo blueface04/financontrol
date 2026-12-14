@@ -285,7 +285,6 @@ export function Dashboard({
     return false
   }
 
-  const periodLabel = `${reportDates.startDate || 'Inicio'} - ${reportDates.endDate || 'Actualidad'}`
 
   // Excel y PDF son librerías pesadas: se descargan solo cuando se usan.
   const loadIO = () => import('../utils/importExport')
@@ -539,7 +538,13 @@ export function Dashboard({
               onExportPDF={() =>
                 guardEmpty(reportTransactions) &&
                 runExport(
-                  io => io.exportToPDF(reportTransactions, { currency, periodLabel }),
+                  io =>
+                    io.exportToPDF(reportTransactions, {
+                      currency,
+                      title: 'Reporte financiero',
+                      owner: userName,
+                      period: { start: reportDates.startDate, end: reportDates.endDate }
+                    }),
                   'Reporte PDF generado correctamente.'
                 )
               }
@@ -567,7 +572,9 @@ export function Dashboard({
                   io =>
                     io.exportToPDF(filteredTransactions, {
                       currency,
-                      periodLabel: `${filters.startDate || 'Inicio'} - ${filters.endDate || 'Actualidad'}`,
+                      title: 'Movimientos',
+                      owner: userName,
+                      period: { start: filters.startDate, end: filters.endDate },
                       fileName: 'FinanControl_Movimientos.pdf'
                     }),
                   'Reporte PDF generado correctamente.'
@@ -621,7 +628,9 @@ export function Dashboard({
                 io =>
                   io.exportToPDF(currencyTransactions, {
                     currency,
-                    periodLabel: 'Historial completo',
+                    title: 'Historial completo',
+                    owner: userName,
+                    period: 'all',
                     fileName: `FinanControl_Historial_${currency}.pdf`
                   }),
                 'Reporte PDF generado correctamente.'
