@@ -616,6 +616,7 @@ export function Dashboard({
               )
             }
             onSendPasswordReset={sendPasswordReset}
+            onPasswordChanged={() => feedback.success('Contraseña actualizada correctamente.')}
             counts={{
               transactions: transactions.items.length,
               budgets: budgets.items.length,

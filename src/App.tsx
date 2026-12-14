@@ -2,12 +2,14 @@ import './App.css'
 import { AdminConsole } from './components/AdminConsole'
 import { AuthPage } from './components/AuthPage'
 import { Dashboard } from './components/Dashboard'
+import { PasswordRecoveryScreen } from './components/PasswordForms'
+import { openedWithExpiredLink } from './lib/supabase'
 import { useAccountRole } from './hooks/useAccountRole'
 import { useAuth } from './hooks/useAuth'
 import { usePreferences } from './hooks/usePreferences'
 
 function App() {
-  const { session, authReady } = useAuth()
+  const { session, authReady, recovering, finishRecovery } = useAuth()
   const { preferences, updatePreferences } = usePreferences()
   const role = useAccountRole(session?.user.id ?? null)
 
@@ -16,7 +18,20 @@ function App() {
   }
 
   if (!session) {
-    return <AuthPage />
+    return (
+      <AuthPage
+        notice={
+          openedWithExpiredLink
+            ? 'El enlace del correo venció o ya se usó. Escribe tu correo y pulsa "¿Olvidaste tu contraseña?" para recibir uno nuevo.'
+            : undefined
+        }
+      />
+    )
+  }
+
+  // Entró con el enlace de "¿Olvidaste tu contraseña?": primero elige una nueva.
+  if (recovering) {
+    return <PasswordRecoveryScreen email={session.user.email ?? ''} onDone={finishRecovery} />
   }
 
   if (role === 'loading') {

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { translateAuthError } from '../lib/authErrors'
 import { supabase } from '../lib/supabase'
 import { Dial } from './Dial'
 import { SupportCenter } from './SupportCenter'
@@ -6,17 +7,7 @@ import { BrandLink, Field, PasswordInput } from './ui'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
-const translateAuthError = (message: string) => {
-  const m = message.toLowerCase()
-  if (m.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.'
-  if (m.includes('email not confirmed')) return 'Confirma tu correo antes de iniciar sesión.'
-  if (m.includes('already registered')) return 'Ya existe una cuenta con ese correo.'
-  if (m.includes('password should be')) return 'La contraseña debe tener al menos 8 caracteres.'
-  if (m.includes('rate limit')) return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'
-  return message
-}
-
-export function AuthPage() {
+export function AuthPage({ notice }: { notice?: string }) {
   const [isRegister, setIsRegister] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,7 +16,7 @@ export function AuthPage() {
   const [showSupport, setShowSupport] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(notice ?? '')
 
   // Solo avisa cuando ya se escribió algo en la confirmación.
   const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword

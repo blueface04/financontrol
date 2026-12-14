@@ -16,6 +16,7 @@ import { AdminSupportPanel } from './AdminSupportPanel'
 import type { Preferences } from '../types'
 import { AuditPanel, OverviewPanel, UsersPanel } from './AdminPanels'
 import { ResponsiveSidebar } from './ResponsiveSidebar'
+import { ChangePasswordForm } from './PasswordForms'
 import { ProfileForm } from './SettingsSection'
 import { ThemeToggle } from './ThemeToggle'
 import { BrandLink, Toasts } from './ui'
@@ -246,9 +247,17 @@ export function AdminConsole({
               </div>
             </div>
             <div className="settings-detail">
-              <button type="button" className="secondary-button" onClick={sendPasswordReset}>
-                Enviar enlace de cambio de contraseña
-              </button>
+              <h3 className="settings-subheading">Cambiar contraseña</h3>
+              <ChangePasswordForm
+                email={user.email ?? ''}
+                onChanged={() => feedback.success('Contraseña actualizada correctamente.')}
+              />
+              <div className="settings-aside">
+                <p>¿No recuerdas tu contraseña actual? Te enviamos un enlace a tu correo para crear una nueva.</p>
+                <button type="button" className="secondary-button" onClick={sendPasswordReset}>
+                  Enviar enlace al correo
+                </button>
+              </div>
             </div>
 
             <div className="section-heading admin-account-block">

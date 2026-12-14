@@ -2424,6 +2424,90 @@ textarea:focus {
   max-width: 640px;
 }
 
+.settings-subheading {
+  font-size: 17px;
+  font-stretch: 112%;
+}
+
+.password-change-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 360px);
+}
+
+.password-change-form .form-group,
+.password-change-form .error-message {
+  width: 100%;
+}
+
+.password-change-form .field-hint {
+  margin-top: -6px;
+}
+
+.password-change-form .primary-button {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* El enlace por correo queda como alternativa, separado del formulario. */
+.settings-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(100%, 520px);
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--engrave);
+}
+
+/* ---------- Contraseña nueva desde el enlace del correo ---------- */
+
+.recovery-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 20px;
+  background: var(--surface);
+}
+
+.recovery-card {
+  padding: 32px 28px;
+  border: 1px solid var(--engrave);
+  border-radius: var(--radius-panel);
+  background: var(--bezel);
+  box-shadow: var(--elevation);
+}
+
+.recovery-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recovery-card .field-hint {
+  margin-top: -6px;
+}
+
+.recovery-card .success-message {
+  margin-bottom: 16px;
+}
+
+.recovery-card > .primary-button,
+.recovery-card form .primary-button {
+  width: 100%;
+}
+
+.recovery-brand {
+  margin-bottom: 24px;
+}
+
+.recovery-card .auth-support-link {
+  margin-top: 16px;
+}
+
 /* ---------- Consola de administración ---------- */
 
 .admin-brand-icon {

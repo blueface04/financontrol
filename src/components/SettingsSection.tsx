@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ALERT_THRESHOLDS } from '../constants'
 import type { ActionResult, Currency, Preferences, SettingsView } from '../types'
+import { ChangePasswordForm } from './PasswordForms'
 import { ThemeToggle } from './ThemeToggle'
 import { CurrencySelect, Field } from './ui'
 
@@ -21,6 +22,7 @@ type Props = {
   onChangeCurrency: (currency: Currency) => void
   onChangeThreshold: (threshold: number) => void
   onSendPasswordReset: () => void
+  onPasswordChanged: () => void
   counts: { transactions: number; budgets: number; goals: number }
   onImport: (file: File) => Promise<ImportOutcome | string>
   onExportAllExcel: () => void
@@ -56,7 +58,7 @@ const OPTIONS: { view: SettingsView; icon: string; title: string; detail: (p: Pr
     view: 'security',
     icon: '🔒',
     title: 'Seguridad',
-    detail: () => 'Administra la protección de tu cuenta.'
+    detail: () => 'Cambia tu contraseña.'
   },
   {
     view: 'data',
@@ -164,10 +166,15 @@ export function SettingsSection(props: Props) {
 
       {view === 'security' && (
         <div className="settings-detail">
-          <p>Sesión protegida mediante autenticación de Supabase.</p>
-          <button type="button" className="secondary-button" onClick={props.onSendPasswordReset}>
-            Enviar enlace de cambio de contraseña
-          </button>
+          <h3 className="settings-subheading">Cambiar contraseña</h3>
+          <ChangePasswordForm email={props.email} onChanged={props.onPasswordChanged} />
+
+          <div className="settings-aside">
+            <p>¿No recuerdas tu contraseña actual? Te enviamos un enlace a tu correo para crear una nueva.</p>
+            <button type="button" className="secondary-button" onClick={props.onSendPasswordReset}>
+              Enviar enlace al correo
+            </button>
+          </div>
         </div>
       )}
 
