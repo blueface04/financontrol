@@ -309,12 +309,27 @@ input[type='checkbox'] {
   flex-shrink: 0;
 }
 
+/* Safari (iOS) da a los campos de fecha un ancho propio que ignora
+   width: 100% y los saca de su columna. Sin la apariencia nativa del
+   contenedor se ajustan como cualquier otro campo; el selector de
+   fecha del sistema sigue abriéndose igual al tocarlos. */
 input[type='date'] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
   color-scheme: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type='date']::-webkit-date-and-time-value {
+  min-height: 1.4em;
+  text-align: left;
 }
 
 .form-group,
 .filter-group {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3168,6 +3183,17 @@ textarea:focus {
 
   .transaction-row > strong {
     grid-column: 1;
+  }
+}
+
+/* En pantallas táctiles, Safari (iOS) acerca la página al tocar un campo
+   con letra de menos de 16 px. Con 16 px no hace ese zoom, y la persona
+   conserva el zoom con dos dedos (no se bloquea en el viewport). */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 
