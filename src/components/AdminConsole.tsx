@@ -16,6 +16,7 @@ import { AdminSupportPanel } from './AdminSupportPanel'
 import type { Preferences } from '../types'
 import { AuditPanel, OverviewPanel, UsersPanel } from './AdminPanels'
 import { ResponsiveSidebar } from './ResponsiveSidebar'
+import { InstallAppButton } from './InstallAppButton'
 import { ChangePasswordForm } from './PasswordForms'
 import { ProfileForm } from './SettingsSection'
 import { ThemeToggle } from './ThemeToggle'
@@ -193,6 +194,8 @@ export function AdminConsole({
             <small>Tus propias finanzas</small>
           </span>
         </button>
+
+        <InstallAppButton />
 
         <div className="sidebar-bottom">
           <ThemeToggle theme={preferences.theme} onToggle={toggleTheme} />

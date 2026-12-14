@@ -1,5 +1,6 @@
 import type { DashboardAnchor, NavSection, ThemeMode } from '../types'
 import { ResponsiveSidebar } from './ResponsiveSidebar'
+import { InstallAppButton } from './InstallAppButton'
 import { ThemeToggle } from './ThemeToggle'
 import { BrandLink } from './ui'
 
@@ -83,6 +84,8 @@ export function Sidebar({
           </span>
         </button>
       )}
+
+      <InstallAppButton />
 
       <div className="sidebar-bottom">
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />

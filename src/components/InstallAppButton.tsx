@@ -1,0 +1,54 @@
+import { useState } from 'react'
+import { useInstallPrompt } from '../hooks/useInstallPrompt'
+import { Modal } from './ui'
+
+/**
+ * Botón del menú para instalar FinanControl en el teléfono o la computadora.
+ * No aparece si la app ya está instalada o si el navegador no lo permite.
+ */
+export function InstallAppButton() {
+  const { mode, install } = useInstallPrompt()
+  const [showSteps, setShowSteps] = useState(false)
+
+  if (!mode) return null
+
+  return (
+    <>
+      <button
+        type="button"
+        className="view-switch-button install-app-button"
+        onClick={() => (mode === 'prompt' ? void install() : setShowSteps(true))}
+      >
+        <span aria-hidden="true">⤓</span>
+        <span>
+          <strong>Instalar app</strong>
+          <small>Úsala como una app</small>
+        </span>
+      </button>
+
+      {showSteps && (
+        <Modal
+          title="Instalar FinanControl"
+          description="En iPhone y iPad se instala desde Safari, en tres pasos."
+          onClose={() => setShowSteps(false)}
+        >
+          <ol className="install-steps">
+            <li>
+              Toca el botón <strong>Compartir</strong> <span aria-hidden="true">(□↑)</span> en la barra
+              de Safari.
+            </li>
+            <li>
+              Elige <strong>Agregar a pantalla de inicio</strong>.
+            </li>
+            <li>
+              Toca <strong>Agregar</strong>. FinanControl aparecerá con su ícono, como cualquier app.
+            </li>
+          </ol>
+          <button type="button" className="primary-button" onClick={() => setShowSteps(false)}>
+            Entendido
+          </button>
+        </Modal>
+      )}
+    </>
+  )
+}

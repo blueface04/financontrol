@@ -1573,6 +1573,30 @@ textarea:focus {
   outline-offset: 2px;
 }
 
+/* Instalar la app: misma forma que el cambio de vista, pero más discreto. */
+.install-app-button {
+  background: transparent;
+}
+
+.install-app-button > span:first-child {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+
+.install-steps {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 22px;
+  padding-left: 22px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.install-steps strong {
+  color: var(--text);
+}
+
 .user-info {
   display: flex;
   align-items: center;
