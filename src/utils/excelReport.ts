@@ -1,4 +1,4 @@
-import type { Borders, Cell, Fill, Font, Worksheet } from 'exceljs'
+import type { Borders, Cell, Fill, Font, Workbook, Worksheet } from 'exceljs'
 import type { Currency, Transaction } from '../types'
 import { getCategoryBreakdown, sumByType } from './finance'
 import { getTodayISO } from './money'
@@ -14,30 +14,30 @@ export type ExcelOptions = {
 }
 
 // Colores de la marca (ARGB, como los pide Excel).
-const NAVY = 'FF0B1424'
-const GOLD = 'FFD9BC82'
+export const NAVY = 'FF0B1424'
+export const GOLD = 'FFD9BC82'
 // Dorado claro para las barras: el porcentaje encima se lee bien.
-const GOLD_SOFT = 'FFEEDDB6'
-const TEXT = 'FF0D1828'
-const TEXT_2 = 'FF4C5A70'
-const LINE = 'FFE2E6EC'
-const ZEBRA = 'FFF7F8FA'
-const PANEL = 'FFF3F1EA'
-const INCOME = 'FF1F8A63'
-const EXPENSE = 'FFC3414A'
-const WHITE = 'FFFFFFFF'
+export const GOLD_SOFT = 'FFEEDDB6'
+export const TEXT = 'FF0D1828'
+export const TEXT_2 = 'FF4C5A70'
+export const LINE = 'FFE2E6EC'
+export const ZEBRA = 'FFF7F8FA'
+export const PANEL = 'FFF3F1EA'
+export const INCOME = 'FF1F8A63'
+export const EXPENSE = 'FFC3414A'
+export const WHITE = 'FFFFFFFF'
 
 const FONT = 'Calibri'
 const LAST_COL = 6 // A:F
 
-const solid = (argb: string): Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } })
-const font = (extra: Partial<Font> = {}): Partial<Font> => ({
+export const solid = (argb: string): Fill => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } })
+export const font = (extra: Partial<Font> = {}): Partial<Font> => ({
   name: FONT,
   size: 11,
   color: { argb: TEXT },
   ...extra
 })
-const bottomLine = (argb = LINE, style: 'thin' | 'medium' = 'thin'): Partial<Borders> => ({
+export const bottomLine = (argb = LINE, style: 'thin' | 'medium' = 'thin'): Partial<Borders> => ({
   bottom: { style, color: { argb } }
 })
 
@@ -54,7 +54,7 @@ const moneyFormat = (currency: Currency) => {
 }
 
 /** YYYY-MM-DD → fecha real de Excel (a mediodía UTC: ningún huso horario cambia el día). */
-const excelDate = (iso: string) => {
+export const excelDate = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d, 12))
 }
@@ -313,6 +313,11 @@ export const exportToExcel = async (list: Transaction[], options: ExcelOptions) 
   const sheet = workbook.addWorksheet('Reporte', { properties: { tabColor: { argb: NAVY } } })
   buildReport(sheet, list, options)
 
+  await saveWorkbook(workbook, options.fileName)
+}
+
+/** Descarga el libro en el navegador. */
+export const saveWorkbook = async (workbook: Workbook, fileName: string) => {
   const buffer = await workbook.xlsx.writeBuffer()
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -320,7 +325,7 @@ export const exportToExcel = async (list: Transaction[], options: ExcelOptions) 
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = options.fileName
+  link.download = fileName
   document.body.appendChild(link)
   link.click()
   link.remove()

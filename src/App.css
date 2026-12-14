@@ -1521,6 +1521,58 @@ textarea:focus {
   gap: 10px;
 }
 
+/* Cambio entre la consola de admin y la vista de cliente (solo admins).
+   Va separado de la navegación: cambia de aplicación, no de sección. */
+.view-switch-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--engrave-strong);
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.view-switch-button > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 15px;
+}
+
+.view-switch-button strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.view-switch-button small {
+  display: block;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.view-switch-button:hover {
+  border-color: var(--accent);
+}
+
+.view-switch-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .user-info {
   display: flex;
   align-items: center;

@@ -6,18 +6,18 @@ import { formatCurrencyValue, getTodayISO, sumAmounts } from './money'
 import { describePeriod, longDate, shortDate, type ReportPeriod } from './reportFormat'
 
 // Colores de la marca en versión para papel (fondo blanco).
-type RGB = [number, number, number]
-const NAVY: RGB = [11, 20, 36]
-const NAVY_SOFT: RGB = [150, 163, 185]
-const GOLD: RGB = [217, 188, 130]
-const GOLD_DEEP: RGB = [142, 106, 43]
-const TEXT: RGB = [13, 24, 40]
-const TEXT_2: RGB = [76, 90, 112]
-const TEXT_3: RGB = [122, 135, 155]
-const LINE: RGB = [226, 230, 236]
-const PANEL: RGB = [246, 247, 249]
-const INCOME: RGB = [31, 138, 99]
-const EXPENSE: RGB = [195, 65, 74]
+export type RGB = [number, number, number]
+export const NAVY: RGB = [11, 20, 36]
+export const NAVY_SOFT: RGB = [150, 163, 185]
+export const GOLD: RGB = [217, 188, 130]
+export const GOLD_DEEP: RGB = [142, 106, 43]
+export const TEXT: RGB = [13, 24, 40]
+export const TEXT_2: RGB = [76, 90, 112]
+export const TEXT_3: RGB = [122, 135, 155]
+export const LINE: RGB = [226, 230, 236]
+export const PANEL: RGB = [246, 247, 249]
+export const INCOME: RGB = [31, 138, 99]
+export const EXPENSE: RGB = [195, 65, 74]
 
 const PAGE_W = 210
 const PAGE_H = 297

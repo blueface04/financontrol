@@ -64,11 +64,14 @@ const VIEWS: { value: AdminView; icon: string; label: string; title: string; des
 export function AdminConsole({
   user,
   preferences,
-  updatePreferences
+  updatePreferences,
+  onOpenClientView
 }: {
   user: User
   preferences: Preferences
   updatePreferences: (p: Partial<Preferences>) => void
+  /** Pasa a la vista de cliente con las finanzas propias de esta cuenta. */
+  onOpenClientView: () => void
 }) {
   const feedback = useFeedback()
   const profile = useProfile(user, updatePreferences)
@@ -110,6 +113,24 @@ export function AdminConsole({
   }, [])
 
   const current = VIEWS.find(v => v.value === view) ?? VIEWS[0]
+
+  // Reporte con lo que muestra la consola (solo totales y cuentas, sin montos
+  // de nadie). La librería se descarga solo al exportar.
+  const [exporting, setExporting] = useState(false)
+  const exportReport = async (format: 'excel' | 'pdf') => {
+    setExporting(true)
+    try {
+      const io = await import('../utils/adminReport')
+      const data = { stats, users, tickets, audit, generatedBy: userName, now: Date.now() }
+      if (format === 'excel') await io.exportAdminExcel(data)
+      else io.exportAdminPDF(data)
+      feedback.success(format === 'excel' ? 'Reporte de Excel generado.' : 'Reporte PDF generado.')
+    } catch {
+      feedback.fail('No se pudo generar el reporte.')
+    } finally {
+      setExporting(false)
+    }
+  }
   const userName = profile.displayName
 
   const toggleTheme = async () => {
@@ -165,6 +186,14 @@ export function AdminConsole({
           ))}
         </nav>
 
+        <button type="button" className="view-switch-button" onClick={onOpenClientView}>
+          <span aria-hidden="true">◧</span>
+          <span>
+            <strong>Mi vista de cliente</strong>
+            <small>Tus propias finanzas</small>
+          </span>
+        </button>
+
         <div className="sidebar-bottom">
           <ThemeToggle theme={preferences.theme} onToggle={toggleTheme} />
           <div className="user-info">
@@ -190,6 +219,22 @@ export function AdminConsole({
           </div>
           {view !== 'account' && (
             <div className="header-actions">
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => exportReport('excel')}
+                disabled={loading || exporting}
+              >
+                <span aria-hidden="true">📊</span> Exportar a Excel
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => exportReport('pdf')}
+                disabled={loading || exporting}
+              >
+                <span aria-hidden="true">📄</span> Exportar a PDF
+              </button>
               <button
                 type="button"
                 className="secondary-button"

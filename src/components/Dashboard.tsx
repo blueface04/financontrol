@@ -52,11 +52,14 @@ const IMPORT_CHUNK_SIZE = 500
 export function Dashboard({
   user,
   preferences,
-  updatePreferences
+  updatePreferences,
+  onOpenAdmin
 }: {
   user: User
   preferences: Preferences
   updatePreferences: (p: Partial<Preferences>) => void
+  /** Solo para administradoras: vuelve a la consola de administración. */
+  onOpenAdmin?: () => void
 }) {
   const feedback = useFeedback()
   const [todayISO] = useState(getTodayISO)
@@ -383,6 +386,7 @@ export function Dashboard({
         onToggleTheme={toggleTheme}
         userName={userName}
         onLogout={handleLogout}
+        onOpenAdmin={onOpenAdmin}
       />
 
       <section className="dashboard-content">

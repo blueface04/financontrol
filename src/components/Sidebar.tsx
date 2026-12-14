@@ -20,7 +20,8 @@ export function Sidebar({
   theme,
   onToggleTheme,
   userName,
-  onLogout
+  onLogout,
+  onOpenAdmin
 }: {
   activeSection: NavSection
   activeAnchor: DashboardAnchor
@@ -31,6 +32,7 @@ export function Sidebar({
   onToggleTheme: () => void
   userName: string
   onLogout: () => void
+  onOpenAdmin?: () => void
 }) {
   return (
     <ResponsiveSidebar
@@ -72,6 +74,16 @@ export function Sidebar({
         </button>
       </nav>
 
+      {onOpenAdmin && (
+        <button type="button" className="view-switch-button" onClick={onOpenAdmin}>
+          <span aria-hidden="true">⛨</span>
+          <span>
+            <strong>Consola de admin</strong>
+            <small>Volver a administrar</small>
+          </span>
+        </button>
+      )}
+
       <div className="sidebar-bottom">
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
@@ -81,7 +93,7 @@ export function Sidebar({
           </div>
           <div>
             <strong>{userName}</strong>
-            <small>Mi cuenta</small>
+            <small>{onOpenAdmin ? 'Vista de cliente' : 'Mi cuenta'}</small>
           </div>
         </div>
         <button type="button" className="logout-button" onClick={onLogout}>
