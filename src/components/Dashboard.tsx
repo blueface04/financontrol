@@ -37,6 +37,7 @@ import { ReportsSection } from './ReportsSection'
 import { SettingsSection, type ImportOutcome } from './SettingsSection'
 import { Sidebar } from './Sidebar'
 import { SupportSection } from './SupportCenter'
+import { AdSlot } from './AdSlot'
 import { TransactionsSection } from './TransactionsSection'
 import { Toasts } from './ui'
 
@@ -290,11 +291,11 @@ export function Dashboard({
   const loadIO = () => import('../utils/importExport')
 
   const runExport = async (
-    action: (io: Awaited<ReturnType<typeof loadIO>>) => void,
+    action: (io: Awaited<ReturnType<typeof loadIO>>) => void | Promise<void>,
     successText: string
   ) => {
     try {
-      action(await loadIO())
+      await action(await loadIO())
       feedback.success(successText)
     } catch {
       feedback.fail('No se pudo generar el archivo.')
@@ -531,7 +532,13 @@ export function Dashboard({
               onExportExcel={() =>
                 guardEmpty(reportTransactions) &&
                 runExport(
-                  io => io.exportToExcel(reportTransactions, `Reporte_${currency}`),
+                  io =>
+                    io.exportToExcel(reportTransactions, {
+                      title: 'Reporte financiero',
+                      owner: userName,
+                      period: { start: reportDates.startDate, end: reportDates.endDate },
+                      fileName: `FinanControl_Reporte_${currency}.xlsx`
+                    }),
                   'Archivo Excel generado correctamente.'
                 )
               }
@@ -618,7 +625,13 @@ export function Dashboard({
             onExportAllExcel={() =>
               guardEmpty(transactions.items) &&
               runExport(
-                io => io.exportToExcel(transactions.items, 'Historial_Completo'),
+                io =>
+                  io.exportToExcel(transactions.items, {
+                    title: 'Historial completo',
+                    owner: userName,
+                    period: 'all',
+                    fileName: 'FinanControl_Historial_Completo.xlsx'
+                  }),
                 'Archivo Excel generado correctamente.'
               )
             }
@@ -638,6 +651,8 @@ export function Dashboard({
             }
           />
         )}
+
+        <AdSlot />
 
         <footer className="dashboard-footer">
           FinanControl © {todayISO.slice(0, 4)} · Tu dinero, bajo control.

@@ -1627,6 +1627,51 @@ textarea:focus {
   min-width: 210px;
 }
 
+/* ---------- Publicidad ----------
+   Un solo bloque al final, separado del contenido y con su etiqueta. Si
+   Google no tiene anuncio que mostrar, el bloque se oculta entero. */
+.ad-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--engrave);
+  border-radius: var(--radius-panel);
+  background: var(--bezel);
+}
+
+.ad-slot:has(ins[data-ad-status='unfilled']) {
+  display: none;
+}
+
+.ad-slot-label {
+  color: var(--text-3);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.ad-slot ins {
+  min-height: 90px;
+}
+
+.ad-slot-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 90px;
+  border: 1px dashed var(--engrave-strong);
+  border-radius: var(--radius-control);
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .ad-slot ins,
+  .ad-slot-placeholder {
+    min-height: 60px;
+  }
+}
+
 .dashboard-footer {
   margin-top: 12px;
   padding-top: 20px;

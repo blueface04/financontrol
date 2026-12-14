@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx'
 import { TRANSACTION_CATEGORIES, isCurrency } from '../constants'
-import type { Currency, Transaction, TransactionInput, TransactionType } from '../types'
+import type { Currency, TransactionInput, TransactionType } from '../types'
 import { roundMoney, toISODate } from './money'
 
 // ---------- Importación ----------
@@ -139,25 +139,24 @@ export const readSpreadsheet = async (file: File) => {
   // cellDates: las celdas de fecha llegan como Date y no como número de serie.
   const workbook = XLSX.read(buffer, { type: 'array', cellDates: true })
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
-  return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { raw: true })
+  const range = findHeaderRow(XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true }))
+  return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { raw: true, range })
+}
+
+/**
+ * Fila donde empieza la tabla. Los reportes de FinanControl llevan un resumen
+ * arriba; una hoja hecha a mano suele tener la cabecera en la primera fila.
+ */
+export const findHeaderRow = (rows: unknown[][]) => {
+  const index = rows.findIndex(row => {
+    const cells = (row ?? []).map(normalizeText)
+    const has = (names: string[]) => names.some(n => cells.includes(normalizeText(n)))
+    return has(['Descripción', 'description']) && has(['Monto', 'amount', 'Importe'])
+  })
+  return Math.max(index, 0)
 }
 
 // ---------- Exportación ----------
 
-export const exportToExcel = (list: Transaction[], fileSuffix: string) => {
-  const data = list.map(t => ({
-    Descripción: t.description,
-    Tipo: t.type === 'income' ? 'Ingreso' : 'Gasto',
-    Categoría: t.category,
-    Monto: t.amount,
-    Moneda: t.currency,
-    Fecha: t.transaction_date
-  }))
-
-  const worksheet = XLSX.utils.json_to_sheet(data)
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Movimientos')
-  XLSX.writeFile(workbook, `FinanControl_${fileSuffix}.xlsx`)
-}
-
+export { exportToExcel } from './excelReport'
 export { exportToPDF } from './pdfReport'

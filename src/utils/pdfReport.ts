@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable'
 import type { Currency, Transaction } from '../types'
 import { getCategoryBreakdown, sumByType } from './finance'
 import { formatCurrencyValue, getTodayISO, sumAmounts } from './money'
+import { describePeriod, longDate, shortDate, type ReportPeriod } from './reportFormat'
 
 // Colores de la marca en versión para papel (fondo blanco).
 type RGB = [number, number, number]
@@ -24,49 +25,14 @@ const MARGIN = 16
 const CONTENT_W = PAGE_W - MARGIN * 2
 const MAX_CATEGORIES = 6
 
-export type PdfPeriod = { start?: string; end?: string } | 'all'
-
 export type PdfOptions = {
   currency: Currency
-  period: PdfPeriod
+  period: ReportPeriod
   /** Título del documento, por ejemplo "Reporte financiero". */
   title?: string
   /** Nombre de quien descarga el reporte. */
   owner?: string
   fileName?: string
-}
-
-const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-const MONTHS_LONG = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
-]
-
-/** 2026-01-05 → 05/01/2026 */
-const shortDate = (iso: string) => {
-  const [y, m, d] = iso.split('-')
-  return `${d}/${m}/${y}`
-}
-
-/** 2026-01-05 → 5 ene 2026 */
-const mediumDate = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return `${d} ${MONTHS[m - 1]} ${y}`
-}
-
-/** 2026-01-05 → 5 de enero de 2026 */
-const longDate = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number)
-  return `${d} de ${MONTHS_LONG[m - 1]} de ${y}`
-}
-
-export const describePeriod = (period: PdfPeriod) => {
-  if (period === 'all') return 'Todo el historial'
-  const { start, end } = period
-  if (start && end) return `${mediumDate(start)} al ${mediumDate(end)}`
-  if (start) return `Desde el ${mediumDate(start)}`
-  if (end) return `Hasta el ${mediumDate(end)}`
-  return 'Todo el historial'
 }
 
 // Las fuentes estándar del PDF no tienen los espacios finos que a veces usa Intl.
