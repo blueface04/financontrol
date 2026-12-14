@@ -66,9 +66,9 @@ export function ResponsiveSidebar({
     }
   }, [isOpen, close])
 
-  // Elegir una sección o cerrar sesión cierra el panel; el tema no.
+  // Elegir una sección, instalar la app o cerrar sesión cierra el panel; el tema no.
   const handlePanelClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (compact && (event.target as HTMLElement).closest('.nav-item, .logout-button')) {
+    if (compact && (event.target as HTMLElement).closest('.nav-item, .install-app-button, .logout-button')) {
       setOpen(false)
     }
   }

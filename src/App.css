@@ -2386,6 +2386,20 @@ textarea:focus {
   animation: modal-in 0.28s var(--ease);
 }
 
+/* La ✕ de cerrar se queda siempre arriba a la derecha, también en el móvil. */
+.modal-card > .section-heading {
+  flex-wrap: nowrap;
+}
+
+.modal-card > .section-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-card > .section-heading > .close-button {
+  flex: none;
+}
+
 .modal-card .section-heading h2 {
   font-size: 22px;
 }

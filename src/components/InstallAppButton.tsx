@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
 import { Modal } from './ui'
 
@@ -26,7 +27,8 @@ export function InstallAppButton() {
         </span>
       </button>
 
-      {showSteps && (
+      {showSteps &&
+        createPortal(
         <Modal
           title="Instalar FinanControl"
           description="En iPhone y iPad se instala desde Safari, en tres pasos."
@@ -34,8 +36,8 @@ export function InstallAppButton() {
         >
           <ol className="install-steps">
             <li>
-              Toca el botón <strong>Compartir</strong> <span aria-hidden="true">(□↑)</span> en la barra
-              de Safari.
+              Toca el botón <strong>Compartir</strong> <span aria-hidden="true">(□↑)</span> de Safari. Si
+              no lo ves, ábrelo primero desde el menú <strong>⋯</strong> o <strong>≡</strong> de la barra.
             </li>
             <li>
               Elige <strong>Agregar a pantalla de inicio</strong>.
@@ -47,8 +49,11 @@ export function InstallAppButton() {
           <button type="button" className="primary-button" onClick={() => setShowSteps(false)}>
             Entendido
           </button>
-        </Modal>
-      )}
+        </Modal>,
+          // Fuera del menú: en el móvil el menú es un panel que recortaría la
+          // ventana. Se queda dentro de la consola de admin para conservar sus colores.
+          document.querySelector('.admin-console') ?? document.body
+        )}
     </>
   )
 }
