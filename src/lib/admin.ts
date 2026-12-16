@@ -53,9 +53,10 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<Resu
   return { data: (data as T) ?? null, error: error?.message ?? null }
 }
 
-export const fetchIsAdmin = async () => {
-  const { data } = await call<boolean>('is_admin')
-  return data === true
+/** true/false según el servidor; null si no se pudo preguntar (p. ej. sin internet). */
+export const fetchIsAdmin = async (): Promise<boolean | null> => {
+  const { data, error } = await call<boolean>('is_admin')
+  return error ? null : data === true
 }
 
 export const fetchAdminStats = () => call<AdminStats>('admin_get_stats')

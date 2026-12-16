@@ -382,6 +382,51 @@ input[type='date']::-webkit-date-and-time-value {
   color: var(--jade);
 }
 
+/* Aviso de "sin conexión": tranquilo, no es un error; la app sigue funcionando. */
+.sync-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--engrave-strong);
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.sync-status strong {
+  color: var(--text);
+}
+
+.sync-status-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.sync-status.is-syncing .sync-status-dot {
+  background: var(--jade);
+  animation: sync-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sync-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-status.is-syncing .sync-status-dot {
+    animation: none;
+  }
+}
+
 .error-message .secondary-button {
   min-height: 30px;
   margin-left: 8px;

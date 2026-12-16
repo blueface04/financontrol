@@ -5,6 +5,7 @@ import { useFeedback } from '../hooks/useFeedback'
 import { useFinanceData } from '../hooks/useFinanceData'
 import { useProfile } from '../hooks/useProfile'
 import { supabase } from '../lib/supabase'
+import { forgetUser, type FlushResult } from '../lib/sync'
 import type {
   ActionResult,
   Budget,
@@ -75,7 +76,25 @@ export function Dashboard({
   )
 
   const profile = useProfile(user, applyServerPreferences)
-  const { transactions, budgets, goals, contributeToGoal } = useFinanceData(user.id)
+  // Aviso cuando se suben los cambios hechos sin internet.
+  const { fail: notifyFail, success: notifySuccess } = feedback
+  const reportSync = useCallback(
+    ({ synced, failed }: FlushResult) => {
+      if (failed.length > 0) {
+        notifyFail(
+          `${failed.length === 1 ? 'Un cambio hecho' : `${failed.length} cambios hechos`} sin conexión no se pudo guardar: ${failed[0]}`
+        )
+      } else if (synced > 0) {
+        notifySuccess(
+          synced === 1
+            ? 'Se subió el cambio que hiciste sin conexión.'
+            : `Se subieron los ${synced} cambios que hiciste sin conexión.`
+        )
+      }
+    },
+    [notifyFail, notifySuccess]
+  )
+  const { transactions, budgets, goals, contributeToGoal, online, pending } = useFinanceData(user.id, reportSync)
 
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard')
   const [activeAnchor, setActiveAnchor] = useState<DashboardAnchor>('overview')
@@ -352,8 +371,22 @@ export function Dashboard({
   }
 
   const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut()
-    if (error) feedback.fail(error.message)
+    if (
+      pending > 0 &&
+      !window.confirm(
+        `Tienes ${pending === 1 ? 'un cambio' : `${pending} cambios`} sin subir porque no hay conexión. ` +
+          'Si cierras sesión ahora se perderán. ¿Cerrar sesión de todas formas?'
+      )
+    ) {
+      return
+    }
+    // Sin internet solo se puede cerrar la sesión en este dispositivo.
+    const { error } = await supabase.auth.signOut(navigator.onLine ? undefined : { scope: 'local' })
+    if (error) {
+      feedback.fail(error.message)
+      return
+    }
+    await forgetUser(user.id)
   }
 
   const sendPasswordReset = async () => {
@@ -442,6 +475,26 @@ export function Dashboard({
           onCloseMessage={() => feedback.setMessage('')}
           onCloseError={() => feedback.setError('')}
         />
+
+        {(!online || pending > 0) && (
+          <div className={`sync-status ${online ? 'is-syncing' : ''}`} role="status">
+            <span className="sync-status-dot" aria-hidden="true" />
+            <p>
+              {online ? (
+                <>
+                  <strong>Subiendo tus cambios…</strong>{' '}
+                  {pending === 1 ? 'Queda 1 cambio' : `Quedan ${pending} cambios`} hechos sin conexión.
+                </>
+              ) : (
+                <>
+                  <strong>Sin conexión.</strong> Puedes seguir usando la app: lo que guardes se queda en
+                  este dispositivo y se sube solo cuando vuelva internet
+                  {pending > 0 && ` (${pending === 1 ? '1 cambio pendiente' : `${pending} cambios pendientes`})`}.
+                </>
+              )}
+            </p>
+          </div>
+        )}
 
         {loadErrors.length > 0 && (
           <div className="error-message" role="alert" style={{ marginBottom: '18px' }}>

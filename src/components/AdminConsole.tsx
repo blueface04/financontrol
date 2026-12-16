@@ -11,6 +11,7 @@ import {
   type AuditEntry
 } from '../lib/admin'
 import { supabase } from '../lib/supabase'
+import { forgetUser, getOutbox } from '../lib/sync'
 import { fetchAdminTickets, type AdminSupportTicket } from '../lib/support'
 import { AdminSupportPanel } from './AdminSupportPanel'
 import type { Preferences } from '../types'
@@ -142,8 +143,23 @@ export function AdminConsole({
   }
 
   const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut()
-    if (error) feedback.fail(error.message)
+    // Cambios de su vista de cliente hechos sin internet y aún sin subir.
+    const pending = getOutbox(user.id).pending
+    if (
+      pending > 0 &&
+      !window.confirm(
+        `Tienes ${pending === 1 ? 'un cambio' : `${pending} cambios`} de tu vista de cliente sin subir. ` +
+          'Si cierras sesión ahora se perderán. ¿Cerrar sesión de todas formas?'
+      )
+    ) {
+      return
+    }
+    const { error } = await supabase.auth.signOut(navigator.onLine ? undefined : { scope: 'local' })
+    if (error) {
+      feedback.fail(error.message)
+      return
+    }
+    await forgetUser(user.id)
   }
 
   const sendPasswordReset = async () => {
