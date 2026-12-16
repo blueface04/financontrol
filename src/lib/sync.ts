@@ -31,11 +31,12 @@ export const isNetworkError = (error: DbError) =>
 
 /**
  * El servidor rechazó el cambio por sus datos (un duplicado, un valor fuera de
- * rango, permisos): reintentarlo no sirve. Cualquier otro error (conexión,
- * sesión vencida, servidor caído) se reintenta más tarde.
+ * rango): reintentarlo no sirve. Cualquier otro error (conexión, sesión
+ * vencida, servidor caído, un permiso mal configurado) se reintenta más tarde:
+ * ante la duda se conserva el cambio, nunca se descarta.
  */
 const isPermanentError = (error: NonNullable<DbError>) =>
-  !isNetworkError(error) && /^(22|23|42501|P0001)/.test(error.code ?? '')
+  !isNetworkError(error) && /^(22|23|P0001)/.test(error.code ?? '')
 
 /** Id para una fila nueva, creada en el dispositivo. */
 export const newId = (): string => {
@@ -48,13 +49,23 @@ export const newId = (): string => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
+/**
+ * Lo que se envía al crear una fila. created_at solo sirve para ordenar en el
+ * dispositivo: en el servidor lo pone la base de datos (la app no tiene
+ * permiso para escribirlo).
+ */
+export const toServerRow = (row: LocalRow, userId: string) => {
+  const { created_at: _createdAt, ...rest } = row
+  return { ...rest, user_id: userId }
+}
+
 async function replay(op: PendingOp, userId: string): Promise<DbError> {
   switch (op.kind) {
     case 'insert': {
       const { error } = await supabase
         .from(op.table)
         .upsert(
-          op.rows.map(row => ({ ...row, user_id: userId })),
+          op.rows.map(row => toServerRow(row, userId)),
           { onConflict: 'id', ignoreDuplicates: true }
         )
       return error

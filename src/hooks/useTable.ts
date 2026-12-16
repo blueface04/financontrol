@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchAllRows, type TableName } from '../lib/db'
 import { readLocal, writeLocal } from '../lib/offlineStore'
 import { supabase } from '../lib/supabase'
-import { applyPending, getOutbox, isNetworkError, newId, type LocalRow } from '../lib/sync'
+import { applyPending, getOutbox, isNetworkError, newId, toServerRow, type LocalRow } from '../lib/sync'
 
 type Row = { id: string; user_id: string }
 
@@ -115,7 +115,7 @@ export function useTable<T extends Row>({ table, userId, orderBy, normalize, sor
       if (canWriteDirectly()) {
         const { data, error } = await supabase
           .from(table)
-          .insert(rows.map(row => ({ ...row, user_id: userId })))
+          .insert(rows.map(row => toServerRow(row, userId)))
           .select()
         if (!error) {
           const saved = ((data ?? []) as T[]).map(normalize)

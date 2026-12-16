@@ -1215,6 +1215,10 @@ textarea:focus {
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  /* En ventanas bajas (o con zoom) el menú se desplaza en vez de cortarse. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .sidebar-backdrop,
@@ -2903,6 +2907,36 @@ textarea:focus {
 }
 
 /* ---------- Adaptación a pantallas ---------- */
+
+/* Escritorio con poca altura (o con zoom): menú lateral más compacto para que
+   quepa entero; si aun así no cabe, se desplaza (ver .sidebar-panel). */
+@media (min-width: 901px) and (max-height: 860px) {
+  .sidebar {
+    padding-top: 18px;
+    padding-bottom: 14px;
+  }
+
+  .side-navigation {
+    margin-top: 18px;
+  }
+
+  .nav-item {
+    padding-block: 7px;
+  }
+
+  .view-switch-button {
+    margin-bottom: 8px;
+    padding-block: 7px;
+  }
+
+  .sidebar-bottom {
+    gap: 8px;
+  }
+
+  .user-info {
+    padding-top: 8px;
+  }
+}
 
 @media (max-width: 1180px) {
   .transaction-filters {
